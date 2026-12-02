@@ -70,21 +70,26 @@ const SRC={
  p25:{n:'RICMS/SP, art. 55, IV – 25% para perfumes e cosméticos 3303, 3304, 3305 e 3307, com exceções (Portal da Legislação, SEFAZ-SP)',u:RI},
  b7:{n:'RICMS/SP, Anexo II, art. 3º, XXIV – carga de 7% para medicamentos listados, vigente até 31/12/2026 (§ 4º)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/an2art003.aspx'},
  rc7:{n:'Resposta à Consulta 28651/2023 (SEFAZ-SP) – alcance do art. 3º, XXIV do Anexo II',u:'https://legislacao.fazenda.sp.gov.br/Paginas/RC28651_2023.aspx'},
- stm:{n:'Portaria SRE 64/2025 – fim do ICMS-ST de medicamentos em 01/01/2026 (Resposta à Consulta 33215/2026, SEFAZ-SP)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/RC33215_2026.aspx'},
- stp:{n:'Portaria SRE 94/2025 (DOE-SP 23/12/2025) – fim do ICMS-ST de perfumaria e higiene em 01/04/2026; texto direto no DOE a localizar',u:'https://legislacao.fazenda.sp.gov.br/Paginas/Home.aspx'},
+ stm:{n:'Portaria SRE 64/2025 – revoga o Anexo IX da Portaria CAT 68/2019 (medicamentos) a partir de 01/01/2026',u:'https://legislacao.fazenda.sp.gov.br/Paginas/Portaria-SRE-64-de-2025.aspx'},
+ stp:{n:'Portaria SRE 94/2025 (DOE-SP 23/12/2025) – revoga o Anexo XI da Portaria CAT 68/2019 (perfumaria e higiene) a partir de 01/04/2026',u:'https://legislacao.fazenda.sp.gov.br/Paginas/Portaria-SRE-94-de-2025.aspx'},
  prim:{n:'RICMS/SP, Anexo II, art. 34 – redução de base para perfumaria e higiene só na saída de fabricante ou atacadista (Resposta à Consulta 34258/2026)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/an2art034.aspx'},
+ a53:{n:'RICMS/SP, art. 53, IV – 7% para preservativos (texto oficial conferido)',u:RI},
+ a54:{n:'RICMS/SP, art. 54, XVII e XVIII – 12% para soluções parenterais, creme dental e escova de dentes (texto oficial conferido)',u:RI},
  mono:{n:'Lei 10.147/2000, arts. 1º e 2º – PIS/COFINS monofásico; revenda com alíquota zero (Planalto)',u:'https://www.planalto.gov.br/ccivil_03/leis/l10147.htm'},
  zero:{n:'Lei 10.925/2004, art. 1º – alíquota zero de PIS/COFINS para higiene bucal (posição 33.06)',u:'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/L10.925compilada.htm'},
  cmed:{n:'CMED/Anvisa – listas positiva, negativa e neutra',u:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed'},
  lc:{n:'LC 214/2025, arts. 133 e 146 – IBS/CBS (Planalto)',u:'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'}};
 const RULES=[
- ['Genérico: ICMS 12% nas operações internas','Vigente','gen','Trecho do texto oficial conferido no portal'],
- ['Demais medicamentos e mercadorias sem alíquota específica: 18%','Vigente','aliq','Trecho do texto oficial conferido no portal'],
+ ['Genérico: ICMS 12% nas operações internas','Vigente','gen','Texto oficial lido na íntegra'],
+ ['Demais medicamentos e mercadorias sem alíquota específica: 18%','Vigente','aliq','Texto oficial lido na íntegra'],
  ['Medicamentos listados (paracetamol, tramadol, montelucaste, amoxicilina + clavulanato, levonorgestrel, carbamazepina, ibuprofeno, glicosamina/condroitina): carga de 7%','Até 31/12/2026','b7','Texto oficial lido na íntegra. Amoxicilina isolada NÃO consta da lista'],
  ['Alcance do benefício de 7%: ativo isolado ou combinado entre si, conforme a ação terapêutica; paracetamol + cafeína não entra','Vigente','rc7','Resposta de consulta lida na íntegra'],
- ['Medicamentos sem ICMS-ST em SP','Desde 01/01/2026','stm','Resposta de consulta oficial confirma a revogação do Anexo IX'],
- ['Perfumaria, higiene e cosméticos sem ICMS-ST em SP','Desde 01/04/2026','stp','Ato citado em fontes de mercado; texto no DOE ainda não lido por mim'],
- ['Perfumaria por NCM: 3303 e 3304 = 25% (anti-solar e bronzeador 18%); 3305 = 25%, exceto xampu 3305.10; 3307 = 25%, exceto desodorante 3307.20 e os códigos antigos 3307.10.0100 e 3307.90.0500 (pós-barba paga 25%); 3306 e demais = 18%','Vigente','p25','Exceções conferidas nas Respostas à Consulta 18477/2018, 30367/2024 e 32879/2025'],
+ ['Creme dental (3306.10) e escova de dentes não elétrica (9603.21): ICMS 12%','Desde 10/01/2006','a54','Texto oficial do art. 54, XVIII lido na íntegra'],
+ ['Preservativos (4014.10): ICMS 7%','Vigente','a53','Texto oficial do art. 53, IV lido na íntegra'],
+ ['Soluções parenterais listadas (soro fisiológico, glicose, ringer, água para injeção etc., NCM 3004.90.99): ICMS 12%','Vigente','a54','Texto oficial do art. 54, XVII lido na íntegra'],
+ ['Medicamentos sem ICMS-ST em SP (Anexo IX inteiro: inclui seringas, agulhas, luvas e curativos)','Desde 01/01/2026','stm','Texto oficial da Portaria SRE 64/2025 e da Portaria CAT 68/2019 lido'],
+ ['Perfumaria, higiene e cosméticos sem ICMS-ST em SP (Anexo XI inteiro: inclui fraldas, absorventes, papel higiênico, escovas, creme dental)','Desde 01/04/2026','stp','Texto oficial da Portaria SRE 94/2025 e da Portaria CAT 68/2019 lido'],
+ ['Perfumaria por NCM: 3303 e 3304 = 25% (anti-solar e bronzeador 18%); 3305 = 25%, exceto xampu 3305.10; 3307 = 25%, exceto desodorante 3307.20 e os códigos antigos 3307.10.0100 e 3307.90.0500 (pós-barba paga 25%); 3306 e demais = 18% (creme dental 12%)','Vigente','p25','Texto oficial do art. 55, IV lido na íntegra'],
  ['Redução de base do Anexo II, art. 34 (perfumaria e higiene) vale só para saída de fabricante ou atacadista; venda ao consumidor final não usa','Até 31/12/2026','prim','Resposta à Consulta 34258/2026'],
  ['PIS/COFINS monofásico: revenda a alíquota zero (CST 04) para NCM da Lei 10.147/2000 (medicamentos 3003/3004, exceto 3003.90.56 e 3004.90.46; perfumaria 3303 a 3307, exceto 3306)','Vigente até 2026','mono','Arts. 1º e 2º conferidos por trechos oficiais; ainda falta conferir os códigos 3002 e 3006'],
  ['Higiene bucal (NCM 3306): PIS/COFINS a alíquota zero, CST 06','Vigente até 2026','zero','Exclusão do monofásico pela Lei 12.839/2013 conferida por trecho'],
@@ -127,7 +132,9 @@ const CAD=new Map();let EST=null;
 function cadInfo(r,m){const ncm=String(r[m.ncm]||'').replace(/\D/g,''),g=grupo(m.grupo?r[m.grupo]:'',ncm),per=g==='Perfumaria'||/^(3303|3304|3305|3307)/.test(ncm),med=!per&&['Genérico','Referência','Similar','Medicamento'].includes(g)&&/^(3002|3003|3004|3006)/.test(ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:''));
  const P=m.icms?parsePerfil(r[m.icms]):null,cst=P?P.cst:(m.cst?ncst(r[m.cst]):''),ac=P?P.aliq:(m.icms?num(r[m.icms]):null),rd=P?P.red:0,zero=/^(40|41|50|60|500)$/.test(cst);
  const a7=ac!=null?{aliq:zero?0:ac*(1-rd/100),cheia:ac}:null;let lei=a7,nota='sem regra oficial: usado o cadastro';
- if(med){const a=ativo7(txt),ch=g==='Genérico'?12:(g==='Medicamento'&&(ac===12||ac===18)?ac:18);if(/^(40|41|50)$/.test(cst)){lei=a7;nota='isento no cadastro: a verificar'}else{lei=a?{aliq:7,cheia:ch}:{aliq:ch,cheia:ch};nota=a?'benefício de 7% (Anexo II, art. 3º, XXIV)':'regra oficial de medicamento'}}
+ const sx=spec(ncm,txt);
+ if(sx){lei={aliq:sx.e,cheia:sx.e};nota='regra oficial específica por NCM'}
+ else if(med){const a=ativo7(txt),ch=g==='Genérico'?12:(g==='Medicamento'&&(ac===12||ac===18)?ac:18);if(/^(40|41|50)$/.test(cst)){lei=a7;nota='isento no cadastro: a verificar'}else{lei=a?{aliq:7,cheia:ch}:{aliq:ch,cheia:ch};nota=a?'benefício de 7% (Anexo II, art. 3º, XXIV)':'regra oficial de medicamento'}}
  else if(per){const x=perExp(ncm);lei={aliq:x.e,cheia:x.e};nota='regra oficial de perfumaria (art. 55, IV)'}
  return{k:norm(r[m.desc]),g,a7,lei,nota,pis:m.pis?((parsePerfil(r[m.pis])||{}).cst||ncst(String(r[m.pis]).replace(/\D/g,'').slice(0,2))):''}}
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -176,12 +183,22 @@ function ncst(v){v=String(v??'').replace(/\D/g,'');if(!v)return'';if(v.length===
 function parsePerfil(t){t=String(t??'');if(!/CST/i.test(t))return null;const sp=t.includes('SP:')?t.split('SP:').pop():t,n=re=>{const x=sp.match(re);return x?parseFloat(x[1]):null},c=sp.match(/CST:?\s*(\d{1,3})/i);let a=n(/Al[ií]q\.?:\s*([\d.]+)/i);if(a==null)a=n(/ICMS\s*([\d.]+)\s*%/i);return{cst:c?ncst(c[1]):'',aliq:a,red:n(/Red\. BC ICMS:\s*([\d.]+)/i)||0,deson:n(/Deson\.?:\s*([\d.]+)/i)}}
 const A7=[[/paracetamol|acetaminofeno/,'Paracetamol'],[/tramadol/,'Tramadol'],[/montelucaste/,'Montelucaste de sódio'],[/amoxicilina.*clav|clav.*amoxicilina|amox.*\+.*clav/,'Amoxicilina + Clavulanato'],[/levonorgestrel/,'Levonorgestrel'],[/carbamazepina/,'Carbamazepina'],[/ibuprofeno/,'Ibuprofeno'],[/glicosamina|condroitina/,'Glicosamina/Condroitina']];
 function ativo7(t){const x=A7.find(a=>a[0].test(t));return x?x[1]:null}
+// Alíquotas específicas do RICMS/SP conferidas no texto oficial (art. 53, IV; art. 54, XVII e XVIII)
+function spec(n,t){
+ if(/^401410/.test(n))return{e:7,s:'d',t:'Preservativo paga 7% de ICMS (RICMS/SP, art. 53, IV).',src:'a53'};
+ if(/^33061/.test(n))return{e:12,s:'d',t:'Creme dental (dentifrício) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
+ if(/^960321/.test(n))return/el[eé]tric/.test(t)?{e:18,s:'d',t:'Escova de dentes elétrica fica fora do art. 54, XVIII: paga 18% de ICMS.',src:'aliq'}:{e:12,s:'d',t:'Escova de dentes (não elétrica) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
+ if(n==='30049099'&&/soro|cloreto de sodio|ringer|glicofisiol|agua (para|p\/?) ?inje|manitol|dextran|bicarbonato de sodio|glicose/.test(t))return{e:12,s:'v',t:'Solução parenteral (soro, ringer, água para injeção etc.) paga 12% de ICMS (RICMS/SP, art. 54, XVII), se for um dos itens da lista. O que fazer: conferir se o produto está na lista do inciso XVII.',src:'a54'};
+ return null}
+// NCM dos Anexos IX (medicamentos) e XI (perfumaria e higiene) da Portaria CAT 68/2019, extraídos do texto oficial
+const ST_IX=["2936", "3002", "3003", "3004", "3005", "30051010", "30066000", "39269090", "40151100", "40151200", "40151900", "901831", "901832", "90189099"],ST_XI=["12119090", "27121000", "28142000", "28470000", "30067000", "3301", "33030010", "33030020", "33041000", "33042010", "33042090", "33043000", "33049100", "33049910", "33049990", "33051000", "33052000", "33053000", "33059000", "33061000", "33062000", "33069000", "33071000", "33072010", "33072090", "33073000", "33079000", "34011190", "34011900", "34012010", "34013000", "39233000", "39233090", "39241000", "39249000", "39269040", "40149010", "40149090", "42021", "48181000", "48182000", "48183000", "48189090", "56012190", "56039290", "70102000", "7013", "82032090", "82121020", "82122010", "82141000", "82142000", "90251110", "90251990", "96032", "96032100", "96033000", "96050000", "9615", "96162000", "96190000"];
+function stFim(n){if(ST_IX.some(p=>n.startsWith(p)))return{s:'stm',d:'01/01/2026',a:'Anexo IX (medicamentos)'};if(ST_XI.some(p=>n.startsWith(p)))return{s:'stp',d:'01/04/2026',a:'Anexo XI (perfumaria e higiene)'};return null}
 function perExp(n){const a=n.slice(0,4),b=n.slice(0,6);
  if(a==='3303')return{e:25,s:'d',t:'Perfume paga 25% de ICMS.'};
  if(a==='3304')return{e:25,s:'d',t:'Cosmético paga 25% de ICMS (anti-solar e bronzeador pagam 18%).'};
  if(a==='3305')return b==='330510'?{e:18,s:'d',t:'Xampu paga 18% de ICMS.'}:{e:25,s:'d',t:'Produto capilar (exceto xampu) paga 25% de ICMS.'};
  if(a==='3307')return b==='330720'?{e:18,s:'d',t:'Desodorante corporal e antiperspirante pagam 18% de ICMS (exceção expressa do art. 55, IV).'}:(b==='330710'||b==='330790')?{e:25,s:'v',t:'Em regra paga 25%. A lei só exclui códigos antigos específicos (3307.10.0100 e 3307.90.0500 da NBM de 1996); pós-barba paga 25% (RC 32879/2025). Produtos como solução para lentes podem ser 18%.'}:{e:25,s:'d',t:'Este item de perfumaria paga 25% de ICMS.'};
- if(a==='3306')return{e:18,s:'d',t:'Higiene bucal (pasta, fio dental, enxaguante) não está no art. 55, IV: paga 18% de ICMS.'};
+ if(a==='3306')return{e:18,s:'d',t:'Higiene bucal (fio dental, enxaguante) não está no art. 55, IV: paga 18% de ICMS (creme dental tem regra própria de 12%).'};
  return{e:18,s:'v',t:'Produto de higiene sem alíquota própria paga 18% de ICMS.'}}
 const MONO=/^(?!30039056|30049046)(3003|3004|3303|3304|3305|3307|34011190|34012010|96032100)/;
 const ZERO=/^3306/; // higiene bucal: alíquota zero (Lei 10.925/2004), não monofásico
@@ -191,14 +208,19 @@ function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>L.push({sev,campo,a,e
  const pr=m.pis?String(r[m.pis]):'',pp=parsePerfil(pr),pis=pp?pp.cst:ncst(pr.replace(/\D/g,'').slice(0,2));
  if(ncm.length!==8)add('v','NCM',ncm||'vazio','8 dígitos','O NCM está incompleto ou vazio, então não dá para validar o resto. O que fazer: preencher o NCM com 8 dígitos.','aliq');
  else if(g==='Genérico'&&!/^(3002|3003|3004)/.test(ncm))add('v','NCM do genérico',ncm,'3002, 3003 ou 3004','O NCM deste produto não é o de medicamento comum (30.02 a 30.04). O que fazer: conferir se o NCM do cadastro está correto.','mono');
- const cu=CUSTOM.find(c=>ncm.startsWith(c.n));
- if(cu&&icms!=null&&icms!==cu.a)add('d','ICMS (regra própria)',icms+'%',cu.a+'%','Regra cadastrada por você para NCM '+cu.n+'.',null,cu.f);
+ const cu=CUSTOM.find(c=>ncm.startsWith(c.n)),sp=cu?null:spec(ncm,txt);
+ if(sp&&icms!=null){const ef=P&&cst==='20'?Math.round(icms*(1-P.red/100)*100)/100:icms;if(ef!==sp.e)add(sp.s,'ICMS',icms+'%'+(ef!==icms?' (carga '+ef+'%)':''),sp.e+'%',sp.t+(sp.s==='d'?' O que fazer: corrigir a alíquota no perfil de ICMS.':''),sp.src)}
+ else if(cu&&icms!=null&&icms!==cu.a)add('d','ICMS (regra própria)',icms+'%',cu.a+'%','Regra cadastrada por você para NCM '+cu.n+'.',null,cu.f);
  else if(med&&icms!=null&&(cst==='00'||cst==='')&&icms===7&&ativo7(txt))add('v','ICMS (benefício 7%)','7% (CST '+(cst||'—')+')','12% ou 18% com base reduzida (CST 20)','A carga de 7% está certa para '+ativo7(txt)+', mas a lei dá o benefício como redução de base de cálculo (CST 20), não como alíquota de 7%. O que fazer: confirmar com o contador como o perfil deve ficar no sistema.','b7');
  else if(med&&icms!=null&&(cst==='00'||cst==='')){const e=g==='Genérico'?12:18;
   if(g==='Medicamento'&&icms!==12&&icms!==18)add('d','ICMS',icms+'%','12% ou 18%','Genérico paga 12%; referência e similar pagam 18%. O que fazer: corrigir a alíquota no perfil de ICMS.','gen');
   else if(g!=='Medicamento'&&icms!==e)add('d','ICMS',icms+'%',e+'%',(g==='Genérico'?'Genérico em SP paga 12%.':'Este tipo de medicamento paga a alíquota geral de 18%.')+' O que fazer: corrigir a alíquota no perfil de ICMS.',g==='Genérico'?'gen':'aliq');
   else if(g==='Medicamento')add('v','Grupo','não informado','Genérico/Referência/Similar','Sem saber se é genérico, referência ou similar, não dá para confirmar se a alíquota certa é 12% ou 18%. O que fazer: preencher a Classificação do produto.','gen')}
- if(per&&icms!=null&&ncm.length>=6){const x=perExp(ncm);if(icms!==x.e)add((x.s==='v'||(ncm.startsWith('3304')&&icms===18))?'v':'d','ICMS',icms+'%',x.e+'%',x.t+' O que fazer: conferir com o contador e corrigir a alíquota. A redução de base do Anexo II, art. 34 não vale para venda ao consumidor final (RC 34258/2026).','p25')}
+ if(!sp&&per&&icms!=null&&ncm.length>=6){const x=perExp(ncm);if(icms!==x.e)add((x.s==='v'||(ncm.startsWith('3304')&&icms===18))?'v':'d','ICMS',icms+'%',x.e+'%',x.t+' O que fazer: conferir com o contador e corrigir a alíquota. A redução de base do Anexo II, art. 34 não vale para venda ao consumidor final (RC 34258/2026).','p25')}
+ // Fora de medicamento/perfumaria: 25% só existe para os itens do art. 55 (numa farmácia, perfumaria 3303/3304/3305/3307)
+ if(!sp&&!cu&&!med&&!per&&icms!=null&&ncm.length===8&&/^(00|20|)$/.test(cst)){if(icms===25)add('d','ICMS','25%','18%','A alíquota de 25% só vale para os produtos do art. 55 do RICMS/SP (perfumes e cosméticos, bebidas alcoólicas, fumo etc.), e este NCM não é de perfume ou cosmético. O que fazer: conferir com o contador; em regra a alíquota é 18%.','aliq');else if(![0,7,12,18].includes(icms))add('v','ICMS',icms+'%','18%','Alíquota fora do padrão de SP (7%, 12%, 18% ou 25%). O que fazer: conferir o perfil de ICMS.','aliq')}
+ const sf=stFim(ncm);
+ if(!med&&!per&&sf&&/^(10|30|60|70|201|202|203|500)$/.test(cst))add('v','CST/CSOSN ICMS',cst,'00 / 102','Este NCM estava no '+sf.a+' da substituição tributária, que acabou em '+sf.d+'. Se o produto é desse segmento, a venda deve sair tributada (CST 00) com a alíquota própria. O que fazer: conferir com o contador; CST 60 só para estoque antigo comprado com ST.',sf.s);
  if((med||per)&&cst){const sr=med?'stm':'stp';
   if(/^(10|30|70|201|202|203)$/.test(cst))add('d','CST/CSOSN ICMS',cst,'00 / 102','Com ICMS-ST encerrado, venda não deve sair com ST.',sr);
   else if(/^(60|500)$/.test(cst))add('v','CST/CSOSN ICMS',cst,'00 / 102','O produto está cadastrado como “ICMS já cobrado antecipadamente” (CST 60), mas essa cobrança antecipada acabou em 2026. Assim a venda sai sem ICMS destacado. O que fazer: trocar para CST 00 com a alíquota correta; só mantenha CST 60 para estoque antigo que foi comprado com ST (confirmar com o contador).',sr);
@@ -218,7 +240,7 @@ function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>L.push({sev,campo,a,e
  if(pis&&med&&/^(30039056|30049046)/.test(ncm)&&pis!=='01')add('v','CST PIS/COFINS',pis,'01','Este NCM é exceção expressa do monofásico (Lei 10.147/2000, art. 1º, I, a): a revenda paga PIS/COFINS normal. O que fazer: confirmar com o contador e usar CST 01 (Lucro Real).','mono');
  if(pis&&ZERO.test(ncm)&&pis!=='06')add(pis==='01'?'d':'v','CST PIS/COFINS',pis,'06','Higiene bucal (NCM 3306) tem PIS/COFINS com alíquota zero em todas as etapas (Lei 10.925/2004). '+(pis==='01'?'Com CST 01 a farmácia está pagando PIS/COFINS que não deve.':'')+' O que fazer: usar CST 06.','zero');
  if(pis&&per&&MONO.test(ncm)&&pis!=='04')add('v','CST PIS/COFINS',pis,'04','Este NCM costuma ter o PIS/COFINS pago só na indústria (Lei 10.147/2000). Com CST diferente de 04, a farmácia pode estar pagando PIS/COFINS a mais. O que fazer: confirmar com o contador e, se for o caso, usar CST 04.','mono')
- const ev=(cu?1:0)+(med&&icms!=null?1:0)+(per&&icms!=null&&ncm.length>=6?1:0)+((med||per)&&cst?1:0)+(pis&&MONO.test(ncm)&&(med||per)?1:0);
+ const ev=(cu?1:0)+(sp&&icms!=null?1:0)+(med&&icms!=null?1:0)+(per&&icms!=null&&ncm.length>=6?1:0)+((med||per)&&cst?1:0)+(pis&&MONO.test(ncm)&&(med||per)?1:0);
  return{g,L,ev}}
 $('#go').onclick=()=>{const m={};document.querySelectorAll('#mapgrid select').forEach(s=>m[s.dataset.k]=s.value);if(!m.ncm||!m.desc){alert('Indique as colunas Descrição e NCM.');return}
  OUT=[];ROWS.forEach((r,i)=>{const {g,L,ev}=check(r,m);const p=(m.cod&&r[m.cod]?r[m.cod]+' · ':'')+r[m.desc];if(!L.length)OUT.push(ev?{p,g,k:norm(r[m.desc]),sev:'o',campo:'Conferido',a:'—',e:'—',d:'Conferido nas regras oficiais carregadas e está de acordo.'}:{p,g,k:norm(r[m.desc]),sev:'n',campo:'Sem regra',a:'—',e:'—',d:'Nenhuma regra oficial carregada se aplica a este produto (ex.: alimentos, diabéticos, fraldas). Ele NÃO foi validado. (Grupo lido: '+g+'; NCM: '+(String(r[m.ncm]||'').replace(/\D/g,'')||'vazio')+'; Perfil ICMS: '+(m.icms&&parsePerfil(r[m.icms])?'lido':'não lido')+')'});L.forEach(x=>OUT.push({p,g,k:norm(r[m.desc]),...x}))});
