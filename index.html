@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Validador Fiscal – Farmácia</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--brand:#1A5494;--primary:#D5022D;--support:#91CDD8;--bg:#F7F9FC;--surface:#fff;--line:#E4E9F0;--text:#1F2937;--muted:#5A6B80;--soft:#EEF6F8;--ok:#15803d;--warn:#b45309;--radius:6px;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1722;--surface:#17212e;--line:#2a3849;--text:#e6ebf2;--muted:#9fb0c4;--soft:#1b2a3a}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex}
+aside{width:240px;background:var(--brand);color:#fff;padding:24px 12px;flex:none;overflow:auto}
+aside h1{font-size:16px;font-weight:700;margin:0 8px 4px}aside small{display:block;margin:0 8px 24px;opacity:.8;font-size:12px}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:0 8px 8px}
+nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;font:inherit;padding:10px 12px;border-radius:var(--radius);cursor:pointer;margin-bottom:2px}
+nav button:hover{background:rgba(213,2,45,.7)}nav button.on{background:var(--primary);font-weight:500}
+main{flex:1;padding:32px;overflow:auto;min-width:0}
+h2{font-size:24px;font-weight:700;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.block{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:16px}
+label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
+input,select{height:40px;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:0 12px;font:inherit}
+input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(213,2,45,.18)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+button.b{height:40px;border-radius:var(--radius);padding:0 20px;font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+button.b:hover{background:var(--soft)}button.b.p{background:var(--primary);border-color:var(--primary);color:#fff}button.b.p:hover{opacity:.9}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}.stat b{font-size:26px;display:block}.stat.g b{color:var(--ok)}.stat.r b{color:var(--primary)}.stat.w b{color:var(--warn)}.tag.n{background:var(--muted)}.stat span{color:var(--muted);font-size:12px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;background:var(--surface)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;color:#fff}.tag.d{background:var(--primary)}.tag.v{background:var(--warn)}.tag.o{background:var(--ok)}
+a{color:var(--brand)}@media (prefers-color-scheme:dark){a{color:var(--support)}}
+.muted{color:var(--muted)}.hide{display:none}.empty{text-align:center;padding:40px;color:var(--muted)}
+@media(max-width:760px){body{flex-direction:column}aside{width:100%}main{padding:16px}}
+</style></head><body>
+<aside><h1>Validador Fiscal</h1><small>Farmácia · SP · 2026</small><div class="sec">Menu</div>
+<nav><button class="on" data-t="imp">Importar e validar</button><button data-t="res">Resultados</button><button data-t="reg">Regras e fontes</button><button data-t="est">Estimativa de impostos</button><button data-t="leg">Legenda</button></nav></aside>
+<main>
+<section id="imp"><h2>Importar produtos</h2><p class="sub">Exporte do seu sistema em Excel/CSV, envie aqui e indique quais colunas são quais.</p>
+<div class="card"><label>Arquivo (.xlsx, .xls ou .csv)</label><input type="file" id="file" accept=".xlsx,.xls,.csv">
+<div id="map" class="hide"><div class="block"><b>Mapeamento de colunas</b><p class="muted" style="margin:4px 0 12px">Só NCM e Descrição são obrigatórios; cada coluna extra ativa mais verificações.</p><div class="grid" id="mapgrid"></div></div>
+<div class="row"><button class="b p" id="go">Validar produtos</button><span class="muted" id="info"></span></div></div></div>
+<div class="card"><b>Grupos reconhecidos na coluna “Grupo”</b><p class="muted">Genérico, Referência (ou Ético/Marca), Similar, Perfumaria/Higiene/Cosmético, Alimento. Sem a coluna, o grupo é deduzido pelo NCM (3003/3004 = medicamento; 3303–3307 = perfumaria).</p>
+<button class="b" id="tpl">Baixar planilha modelo</button></div></section>
+
+<section id="res" class="hide"><h2>Resultados</h2><p class="sub" id="ressub">Nenhuma validação feita ainda.</p>
+<div id="resbody" class="hide"><div class="stats" id="stats"></div>
+<div class="row" style="margin:0 0 16px"><div style="width:300px"><select id="fg"><option value="">Todos os grupos</option></select></div><div style="width:220px"><select id="flt"><option value="">Todos os status</option><option value="d">Somente divergentes</option><option value="v">Somente a verificar</option><option value="o">Somente corretos</option><option value="n">Sem regra para conferir</option></select></div><button class="b p" id="exp">Exportar resultado (.xlsx)</button></div>
+<div class="wrap card" style="padding:0"><table><thead><tr><th>Produto</th><th>Cód. Barras/Etiq.</th><th>Grupo</th><th>Onde está o problema</th><th>Sistema Alpha7</th><th>Fonte oficial</th><th>Status</th><th>Motivo e base legal</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+
+<section id="reg" class="hide"><h2>Regras e fontes</h2><p class="sub">Base usada pelo validador (UF SP). Cada regra mostra o ato legal e o nível de confirmação. Revise com seu contador antes de corrigir cadastros.</p>
+<div class="wrap card" style="padding:0"><table><thead><tr><th>Regra</th><th>Vigência</th><th>Fonte oficial</th><th>Verificação</th></tr></thead><tbody id="rules"></tbody></table></div>
+<div class="card"><b>Regra própria por NCM</b><p class="muted">Para alimentos e casos específicos, cadastre NCM (ou início do NCM), alíquota esperada e a fonte.</p>
+<div class="grid"><div><label>NCM (prefixo)</label><input id="cn" placeholder="1905"></div><div><label>ICMS esperado (%)</label><input id="ca" placeholder="12"></div><div><label>Fonte</label><input id="cf" placeholder="RICMS/SP, art. ..."></div></div>
+<div class="row"><button class="b" id="cadd">Adicionar regra</button></div></div></section>
+<section id="est" class="hide"><h2>Estimativa de impostos</h2><p class="sub">ICMS estimado sobre as vendas, pelo cadastro do Alpha7 e pela regra oficial, com a redução e o crédito das compras. É uma estimativa: a apuração oficial é do contador.</p>
+<div class="card"><p style="margin:0 0 12px">Cadastro carregado: <b id="cadn">0</b> produtos <span class="muted">(importe e clique em “Validar produtos” em cada planilha do cadastro antes de calcular)</span></p>
+<div class="grid"><div><label>Relatório de vendas (.xls)</label><input type="file" id="fv" accept=".xls,.xlsx,.csv"></div><div><label>Relatório de compras (.xls)</label><input type="file" id="fc" accept=".xls,.xlsx,.csv"></div><div><label>Período das compras (se não vier no arquivo)</label><input id="pc" placeholder="05/10/2026 a 10/10/2026"></div></div>
+<div class="row"><button class="b p" id="calc">Calcular estimativa</button><span class="muted" id="estmsg"></span></div></div>
+<div id="estres" class="hide"></div></section>
+<section id="leg" class="hide"><h2>Legenda</h2><p class="sub">Como ler cada coluna, cada status e cada conferência. Esta legenda também sai no Excel exportado.</p><div id="legbody"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RI='https://legislacao.fazenda.sp.gov.br/Paginas/art052.aspx';
+const SRC={
+ aliq:{n:'RICMS/SP, art. 52, I – alíquota geral de 18% (Portal da Legislação, SEFAZ-SP)',u:RI},
+ gen:{n:'RICMS/SP, art. 54, XIX – 12% para medicamentos genéricos (Portal da Legislação, SEFAZ-SP)',u:RI},
+ p25:{n:'RICMS/SP, art. 55, IV – 25% para perfumes e cosméticos 3303, 3304, 3305 e 3307, com exceções (Portal da Legislação, SEFAZ-SP)',u:RI},
+ b7:{n:'RICMS/SP, Anexo II, art. 3º, XXIV – carga de 7% para medicamentos listados, vigente até 31/12/2026 (§ 4º)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/an2art003.aspx'},
+ rc7:{n:'Resposta à Consulta 28651/2023 (SEFAZ-SP) – alcance do art. 3º, XXIV do Anexo II',u:'https://legislacao.fazenda.sp.gov.br/Paginas/RC28651_2023.aspx'},
+ stm:{n:'Portaria SRE 64/2025 – fim do ICMS-ST de medicamentos em 01/01/2026 (Resposta à Consulta 33215/2026, SEFAZ-SP)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/RC33215_2026.aspx'},
+ stp:{n:'Portaria SRE 94/2025 (DOE-SP 23/12/2025) – fim do ICMS-ST de perfumaria e higiene em 01/04/2026; texto direto no DOE a localizar',u:'https://legislacao.fazenda.sp.gov.br/Paginas/Home.aspx'},
+ prim:{n:'RICMS/SP, Anexo II, art. 34 – carga de 12% na saída por fabricante ou atacadista (Portal da Legislação, SEFAZ-SP)',u:'https://legislacao.fazenda.sp.gov.br/Paginas/an2art034.aspx'},
+ mono:{n:'Lei 10.147/2000, art. 1º – PIS/COFINS monofásico (Planalto)',u:'https://www.planalto.gov.br/ccivil_03/leis/l10147.htm'},
+ cmed:{n:'CMED/Anvisa – listas positiva, negativa e neutra',u:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed'},
+ lc:{n:'LC 214/2025, arts. 133 e 146 – IBS/CBS (Planalto)',u:'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'}};
+const RULES=[
+ ['Genérico: ICMS 12% nas operações internas','Vigente','gen','Trecho do texto oficial conferido no portal'],
+ ['Demais medicamentos e mercadorias sem alíquota específica: 18%','Vigente','aliq','Trecho do texto oficial conferido no portal'],
+ ['Medicamentos listados (paracetamol, tramadol, montelucaste, amoxicilina + clavulanato, levonorgestrel, carbamazepina, ibuprofeno, glicosamina/condroitina): carga de 7%','Até 31/12/2026','b7','Texto oficial lido na íntegra. Amoxicilina isolada NÃO consta da lista'],
+ ['Alcance do benefício de 7%: ativo isolado ou combinado entre si, conforme a ação terapêutica; paracetamol + cafeína não entra','Vigente','rc7','Resposta de consulta lida na íntegra'],
+ ['Medicamentos sem ICMS-ST em SP','Desde 01/01/2026','stm','Resposta de consulta oficial confirma a revogação do Anexo IX'],
+ ['Perfumaria, higiene e cosméticos sem ICMS-ST em SP','Desde 01/04/2026','stp','Ato citado em fontes de mercado; texto no DOE ainda não lido por mim'],
+ ['Perfumaria por NCM: 3303 e 3304 = 25% (anti-solar e bronzeador 18%); 3305 = 25%, exceto xampu 3305.10; 3307 = 25%, exceto 3307.20 e códigos de barbear e lentes; demais = 18%','Vigente','p25','Exceções lidas em trecho do portal oficial; confirmar a redação integral'],
+ ['Redução de base do art. 34 (carga 12%) vale só para saída de fabricante ou atacadista; varejo ao consumidor final não usa','Até 31/12/2026','prim','Texto oficial do art. 34 lido; interpretação do varejo vem de consulta noticiada'],
+ ['PIS/COFINS monofásico: revenda a alíquota zero (CST 04) para NCM da Lei 10.147/2000','Vigente até 2026','mono','Lei não lida na íntegra; lista de NCM vinda de fonte de mercado'],
+ ['Medicamento na lista neutra: PIS/COFINS normal (CST 01); lista positiva: alíquota zero','Vigente até 2026','cmed','Depende da classificação da CMED'],
+ ['IBS/CBS: redução de 60% para medicamentos com registro na Anvisa; Anexo XIV revogado pela LC 227/2026','2026 teste; 2027 em diante','lc','Texto de lei lido por trecho; só informativo']];
+const LEG=[
+['Coluna','Produto','Código e descrição do produto, como estão no cadastro do Alpha7.'],
+['Coluna','Cód. Barras/Etiq.','Código de barras (ou etiqueta, quando não há barras), tirado dos relatórios de vendas e compras carregados na Estimativa. Aparece só para produtos que saíram nesses relatórios; senão, “—”.'],
+['Coluna','Grupo','Tipo do produto lido na Classificação do cadastro (genérico, referência, similar, perfumaria, alimento…). Sem Classificação, é deduzido pelo NCM.'],
+['Coluna','Onde está o problema','Qual conferência encontrou o problema neste produto. Não é o motivo: o motivo está na última coluna.'],
+['Coluna','Sistema Alpha7','O que está gravado hoje no cadastro do produto.'],
+['Coluna','Fonte oficial','O que a lei determina para aquele ponto. Aparece “—” quando é só um aviso de cadastro, sem regra de lei.'],
+['Coluna','Status','Resultado da conferência (veja os status abaixo).'],
+['Coluna','Motivo e base legal','Explicação em linguagem simples, o que fazer e o link do artigo ou portaria usada.'],
+['Status','Correto','Foi conferido contra a regra oficial e está de acordo.'],
+['Status','Divergente','O cadastro contradiz um texto oficial lido, ou duas informações do próprio cadastro se contradizem. Vale corrigir após confirmar com o contador.'],
+['Status','Verificar','Pode estar certo ou errado e depende de conferência: no sistema, em documento ou com o contador. Avisos de cadastro incompleto também ficam aqui.'],
+['Status','Sem regra para conferir','Nenhuma regra oficial carregada se aplica ao produto (ex.: alimentos, brinquedos). Ele NÃO foi validado.'],
+['Conferência','NCM / NCM do genérico','O NCM precisa ter 8 dígitos e, para medicamento, estar nas posições 3002 a 3004.'],
+['Conferência','ICMS','Alíquota do cadastro contra a lei: genérico 12%, demais medicamentos 18%, perfumaria 25% ou 18% conforme o NCM.'],
+['Conferência','ICMS (benefício 7%)','Medicamentos da lista do Anexo II, art. 3º, XXIV do RICMS/SP têm carga de 7% até 31/12/2026.'],
+['Conferência','CST 20 (redução de base)','O ICMS é calculado sobre uma base menor. Ex.: 12% com base reduzida em 41,67% = carga de 7%.'],
+['Conferência','CST/CSOSN ICMS','Medicamento e perfumaria não devem mais sair com ICMS-ST (CST 10, 30, 70). CST 60 só vale para estoque antigo.'],
+['Conferência','CST ICMS (isento)','CST 40, 41 ou 50: isenção ou não tributação costuma valer só para vendas específicas, não para o balcão.'],
+['Conferência','Totalizador x CST','O totalizador fiscal e o CST do perfil precisam dizer a mesma coisa. Se não, o cadastro se contradiz.'],
+['Conferência','Revisão fiscal','O campo UF + Regime vazio indica que o produto nunca passou pela revisão fiscal do sistema.'],
+['Conferência','Registro M.S.','Medicamento sem registro na Anvisa não tem a redução de 60% do IBS/CBS a partir de 2027.'],
+['Conferência','CST PIS/COFINS','Medicamento e perfumaria são monofásicos: a farmácia usa CST 04. Lista neutra usa CST 01; lista positiva usa 04 ou 06.'],
+['Sigla','CST / CSOSN','Código da situação tributária do produto (como o imposto é cobrado). CSOSN vale para o Simples Nacional.'],
+['Sigla','NCM','Código de 8 dígitos que classifica o produto e define boa parte da tributação.'],
+['Sigla','ICMS-ST','Substituição tributária: o imposto é cobrado antecipadamente na indústria. Acabou para medicamentos (01/01/2026) e perfumaria (01/04/2026) em SP.'],
+['Sigla','Monofásico','PIS/COFINS pago só na indústria; a farmácia vende com alíquota zero (CST 04).'],
+['Sigla','Lista positiva, negativa e neutra','Classificação da CMED/Anvisa que define o CST de PIS/COFINS do medicamento.'],
+['Sigla','IBS/CBS','Novos impostos da reforma tributária (LC 214/2025); 2026 é ano de teste.'],
+['Sigla','Base reduzida','Parte do valor da venda não entra no cálculo do ICMS, o que diminui o imposto pago.']];
+function drawLeg(){let h='',t='';LEG.forEach(r=>{if(r[0]!==t){if(t)h+='</tbody></table></div>';t=r[0];h+=`<h3 style="margin:16px 0 8px">${{Coluna:'Colunas da tabela',Status:'Status',Conferência:'Conferências (coluna “Onde está o problema”)',Sigla:'Siglas e termos'}[t]}</h3><div class="wrap card" style="padding:0"><table style="min-width:600px"><tbody>`}h+=`<tr><td style="width:240px"><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`});$('#legbody').innerHTML=h+'</tbody></table></div>'}
+drawLeg();
+const CODES=new Map();function gfilt(g){const pt=String(g).split('>').map(x=>x.trim());return pt.length>2?pt.slice(1,3).join(' > '):g}
+const CAD=new Map();let EST=null;
+function cadInfo(r,m){const ncm=String(r[m.ncm]||'').replace(/\D/g,''),g=grupo(m.grupo?r[m.grupo]:'',ncm),per=g==='Perfumaria'||/^(3303|3304|3305|3307)/.test(ncm),med=!per&&['Genérico','Referência','Similar','Medicamento'].includes(g)&&/^(3002|3003|3004|3006)/.test(ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:''));
+ const P=m.icms?parsePerfil(r[m.icms]):null,cst=P?P.cst:'',ac=P?P.aliq:null,rd=P?P.red:0,zero=/^(40|41|50|60|500)$/.test(cst);
+ const a7=P&&ac!=null?{aliq:zero?0:ac*(1-rd/100),cheia:ac}:null;let lei=a7,nota='sem regra oficial: usado o cadastro';
+ if(med){const a=ativo7(txt),ch=g==='Genérico'?12:(ac===12||ac===18?ac:18);if(/^(40|41|50)$/.test(cst)){lei=a7;nota='isento no cadastro: a verificar'}else{lei=a?{aliq:7,cheia:ch}:{aliq:ch,cheia:ch};nota=a?'benefício de 7% (Anexo II, art. 3º, XXIV)':'regra oficial de medicamento'}}
+ else if(per){const x=perExp(ncm);lei={aliq:x.e,cheia:x.e};nota='regra oficial de perfumaria (art. 55, IV)'}
+ return{k:norm(r[m.desc]),g,a7,lei,nota,pis:m.pis?((parsePerfil(r[m.pis])||{}).cst||''):''}}
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+async function lerRel(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=a.findIndex(r=>r.includes('Itens'));if(hi<0)throw new Error('cabeçalho');
+ const h=a[hi],ci=h.indexOf('Embalagem'),ii=h.indexOf('Itens'),vi=h.findIndex(x=>x==='Venda'||x==='Compra'),X=['ICMS','ICMS ST','ICMS Deson.','ICMS ST Ret.','ICMS ST Recolh.','PIS','COFINS'].map(n=>h.indexOf(n)),cb=h.findIndex(x=>/^C[óo]d\. Barras/.test(x)),et=h.indexOf('Etiqueta'),pm=String(a[0][0]).match(/(\d{2}\/\d{2}\/\d{4})[\s\S]*?(\d{2}\/\d{2}\/\d{4})/),mp=new Map();let tot=null;
+ a.slice(hi+1).forEach(r=>{if(String(r[0]).trim()==='Total'){tot=+r[vi]||0;return}const d=String(r[ci]||'').trim();if(!d)return;const k=norm(d),o=mp.get(k)||{k,d,q:0,v:0};o.q+=+r[ii]||0;o.v+=+r[vi]||0;o.x=o.x||[0,0,0,0,0,0,0];X.forEach((j,n)=>{if(j>=0)o.x[n]+=+r[j]||0});const cd=String(r[cb]||'').trim()||String(et>=0?r[et]:'').trim();if(cd&&!(o.c||'').split(' / ').includes(cd)&&(o.c||'').split(' / ').length<3)o.c=o.c?o.c+' / '+cd:cd;mp.set(k,o)});
+ return{mp,per:pm?pm[1]+' a '+pm[2]:'',tot,hasX:X[0]>=0}}
+function calcEst(V,C){const G={},P=[],nf=[],stl=[];let tv=0,sem=0,cI=0,cP=0,dP=0,csem=0;const real=!!(C&&C.hasX);
+ V.mp.forEach(o=>{tv+=o.v;const i=CAD.get(o.k);if(!i||!i.lei){sem+=o.v;nf.push(o);return}const a=(i.a7||i.lei).aliq,x=G[i.g]||(G[i.g]={v:0,a7:0,lei:0,red:0,pc:0}),a7=o.v*a/100,l=o.v*i.lei.aliq/100,rd=o.v*(i.lei.cheia-i.lei.aliq)/100,pc=i.pis==='01'?(o.v-l)*0.0925:0;x.v+=o.v;x.a7+=a7;x.lei+=l;x.red+=rd;x.pc+=pc;dP+=pc;P.push({Produto:o.d,Grupo:i.g,Quantidade:o.q,'Valor vendido':o.v,'ICMS Alpha7':a7,'ICMS regra oficial':l,'Redução':rd,'PIS/COFINS (Lucro Real)':pc,Observação:i.nota})});
+ if(C)C.mp.forEach(o=>{const i=CAD.get(o.k),x=o.x||[],ok=i&&i.lei;cI+=real?Math.max(0,(x[0]||0)-(x[2]||0)):(ok?o.v*i.lei.aliq/100:0);if(ok){if(i.pis==='01')cP+=(o.v-(real?(x[0]||0):0))*0.0925}else csem+=o.v;if(real&&((x[3]||0)>0||(x[1]||0)>0))stl.push({d:o.d,v:(x[3]||0)+(x[1]||0)})});
+ const T=Object.values(G).reduce((s,x)=>({v:s.v+x.v,a7:s.a7+x.a7,lei:s.lei+x.lei,red:s.red+x.red,pc:s.pc+x.pc}),{v:0,a7:0,lei:0,red:0,pc:0});
+ return{G,P,nf:nf.sort((a,b)=>b.v-a.v),stl:stl.sort((a,b)=>b.v-a.v),tv,sem,cI,cP,dP,csem,real,T,liq:T.lei-cI,pcl:dP-cP}}
+function drawEst(R,V,C,pc){EST=R;const per=V.per||'não informado',pct=R.tv?R.sem/R.tv*100:0,par=pct>5?' (parcial)':'',conf=V.tot==null?'':(Math.abs(V.tot-R.tv)<0.5?'Soma conferida com o total do relatório.':'ATENÇÃO: a soma ('+brl(R.tv)+') difere do total do relatório ('+brl(V.tot)+').');
+ const cards=[['Vendas no período',brl(R.tv),''],['ICMS pelo cadastro Alpha7'+par,brl(R.T.a7),''],['ICMS pela regra oficial'+par,brl(R.T.lei),''],['Redução de ICMS (benefícios)'+par,brl(R.T.red),'g'],['Crédito de ICMS das compras'+(R.real?' (das NF-e)':' (aproximado)'),brl(R.cI),''],['ICMS líquido estimado'+par,brl(R.liq),'r'],['PIS/COFINS líquido (Lucro Real)'+par,brl(R.pcl),'r'],['Total estimado a pagar'+par,brl(R.liq+R.pcl),'r']].map(c=>`<div class="stat ${c[2]}"><b style="font-size:20px">${c[1]}</b><span>${c[0]}</span></div>`).join('');
+ const rows=Object.entries(R.G).sort((a,b)=>b[1].v-a[1].v).map(([g,x])=>`<tr><td>${esc(g)}</td><td>${brl(x.v)}</td><td>${brl(x.a7)}</td><td>${brl(x.lei)}</td><td>${brl(x.red)}</td><td>${brl(x.a7-x.lei)}</td><td>${brl(x.pc)}</td></tr>`).join('');
+ $('#estres').classList.remove('hide');$('#estres').innerHTML=(pct>5?`<div class="block" style="margin:0 0 16px;border-color:var(--primary)"><b>Resultado parcial:</b> ${pct.toFixed(1)}% das vendas não têm cadastro importado e ficaram fora do ICMS e do PIS/COFINS. O crédito das compras está completo, então o líquido fica subestimado até importar o cadastro inteiro.</div>`:'')+`<p class="muted">Período das vendas: <b>${esc(per)}</b> · Período das compras: <b>${esc(C?(C.per||pc||'não informado'):'sem relatório')}</b>. ${esc(conf)}</p><div class="stats">${cards}</div>
+ <div class="wrap card" style="padding:0"><table style="min-width:800px"><thead><tr><th>Grupo</th><th>Vendas</th><th>ICMS Alpha7</th><th>ICMS regra oficial</th><th>Redução</th><th>Diferença (Alpha7 − oficial)</th><th>PIS/COFINS</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="card"><b>Como ler</b><p class="muted" style="margin:8px 0 0">• O ICMS é calculado sobre o valor vendido, que já inclui o imposto. • <b>Redução</b>: quanto a regra oficial tira do ICMS pelos benefícios (ex.: 12% ou 18% reduzidos a 7%). • <b>Diferença</b> positiva: o cadastro cobra mais que a regra oficial. • Sem regra oficial (alimentos etc.), as duas colunas usam o cadastro. • <b>Crédito de ICMS</b> ${R.real?'= ICMS destacado nas notas menos o ICMS desonerado.':'é aproximação (valor comprado × alíquota): inclua as colunas de ICMS no relatório de compras.'} • <b>PIS/COFINS (Lucro Real)</b>: 9,25% sobre a venda sem o ICMS, só nos produtos com CST 01 no cadastro; crédito de 9,25% sobre a compra (sem ICMS) dos mesmos produtos. Monofásicos (CST 04 e 06) ficam em zero. Não inclui crédito sobre despesas, estoque de abertura nem créditos de períodos anteriores.</p></div>
+ ${R.stl.length?`<div class="card"><b>Compras com ICMS-ST: ${R.stl.length} itens, ${brl(R.stl.reduce((s,o)=>s+o.v,0))}</b><p class="muted">Medicamento comprado com ST em 2026 merece conferência com o fornecedor.</p><div class="wrap"><table style="min-width:400px"><tbody>${R.stl.slice(0,10).map(o=>`<tr><td>${esc(o.d)}</td><td>${brl(o.v)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+ <div class="card"><b>Vendas sem cadastro correspondente: ${brl(R.sem)} (${pct.toFixed(1)}% do total, ${R.nf.length} itens)</b><p class="muted">Essas vendas não entram no cálculo. Importe os demais grupos do cadastro ou confira se a descrição é a mesma nos dois relatórios.</p>
+ <div class="wrap"><table style="min-width:500px"><thead><tr><th>Descrição no relatório</th><th>Quantidade</th><th>Valor</th></tr></thead><tbody>${R.nf.slice(0,30).map(o=>`<tr><td>${esc(o.d)}</td><td>${o.q}</td><td>${brl(o.v)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="row"><button class="b" id="estexp">Exportar estimativa (.xlsx)</button></div>`;
+ $('#estexp').onclick=()=>{const wb=XLSX.utils.book_new(),r=Object.entries(R.G).map(([g,x])=>({Grupo:g,Vendas:x.v,'ICMS Alpha7':x.a7,'ICMS regra oficial':x.lei,'Redução':x.red,'Diferença':x.a7-x.lei,'PIS/COFINS':x.pc}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([...r,{Grupo:'TOTAL',Vendas:R.T.v,'ICMS Alpha7':R.T.a7,'ICMS regra oficial':R.T.lei,'Redução':R.T.red,'Diferença':R.T.a7-R.T.lei,'PIS/COFINS':R.T.pc},{},{Grupo:'Crédito de ICMS das compras'+(R.real?' (NF-e)':' (aproximado)'),Vendas:R.cI},{Grupo:'ICMS líquido estimado (regra oficial − crédito)',Vendas:R.liq},{Grupo:'Crédito de PIS/COFINS das compras',Vendas:R.cP},{Grupo:'PIS/COFINS líquido estimado',Vendas:R.pcl},{Grupo:'TOTAL ESTIMADO A PAGAR',Vendas:R.liq+R.pcl},{Grupo:'Período das vendas',Vendas:per},{Grupo:'Vendas sem cadastro (fora do cálculo)',Vendas:R.sem}]),'Resumo');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.P),'Por produto');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.nf.map(o=>({Descrição:o.d,Quantidade:o.q,Valor:o.v}))),'Sem cadastro');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.stl.map(o=>({Descrição:o.d,'ICMS ST':o.v}))),'Compras com ST');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Premissa:'Estimativa pela regra oficial; a apuração oficial é do contador.'},{Premissa:'ICMS calculado sobre o valor vendido (preço com imposto).'},{Premissa:'Crédito de ICMS = ICMS destacado nas NF-e menos ICMS desonerado.'},{Premissa:'PIS/COFINS Lucro Real: 9,25% sem ICMS na base, só produtos com CST 01; monofásicos em zero.'},{Premissa:'IBS/CBS não incluídos. Crédito de estoque de ST e ressarcimentos ficam fora.'}]),'Premissas');XLSX.writeFile(wb,'estimativa-impostos.xlsx')}}
+$('#calc').onclick=async()=>{const fv=$('#fv').files[0],fc=$('#fc').files[0],msg=$('#estmsg');if(!CAD.size){msg.textContent='Importe e valide o cadastro primeiro.';return}if(!fv){msg.textContent='Escolha o relatório de vendas.';return}
+ try{msg.textContent='Calculando…';const V=await lerRel(fv),C=fc?await lerRel(fc):null;[V,C].forEach(R=>R&&R.mp.forEach(o=>{if(o.c&&!CODES.has(o.k))CODES.set(o.k,o.c)}));if(OUT.length)draw();drawEst(calcEst(V,C),V,C,$('#pc').value);msg.textContent=''}catch(e){msg.textContent='Não consegui ler o relatório. Confira se é o de vendas/compras do Alpha7.'}};
+const CUSTOM=[];let ROWS=[],HEAD=[],OUT=[];
+const FIELDS=[['desc','Descrição *',/^descri/i],['ncm','NCM *',/^ncm$/i],['grupo','Grupo / Classificação',/^classifica|^grupo/i],['icms','Perfil/alíquota ICMS',/^perfil icms$|^icms/i],['cst','CST ICMS (se separado)',/^cst icms|^csosn/i],['pis','Perfil/CST PIS (ou COFINS)',/^perfil pis$|^cst pis/i],['lista','Lista PIS/COFINS (CMED)',/^lista pis|^lista cmed/i],['reg','Registro M.S. (Anvisa)',/^registro/i],['tot','Totalizador fiscal',/^totalizador/i],['rev','Revisão fiscal (UF+Regime)',/revis/i],['ativo','Princípio ativo',/^princ/i],['cod','Código',/^c[oó]d|^ean/i]];
+function nav(t){['imp','res','reg','est','leg'].forEach(i=>$('#'+i).classList.toggle('hide',i!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.t));
+function drawRules(){$('#rules').innerHTML=RULES.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><a href="${SRC[r[2]].u}" target="_blank" rel="noopener">${esc(SRC[r[2]].n)}</a></td><td class="muted">${esc(r[3])}</td></tr>`).join('')+CUSTOM.map(c=>`<tr><td>NCM ${esc(c.n)}: ICMS ${c.a}% (regra própria)</td><td>—</td><td>${esc(c.f||'Informada por você')}</td><td class="muted">Cadastrada manualmente</td></tr>`).join('')}
+drawRules();
+$('#cadd').onclick=()=>{const n=$('#cn').value.replace(/\D/g,''),a=num($('#ca').value);if(!n||a==null)return;CUSTOM.push({n,a,f:$('#cf').value});drawRules();['#cn','#ca','#cf'].forEach(s=>$(s).value='')};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+ ROWS=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});HEAD=Object.keys(ROWS[0]||{});
+ $('#mapgrid').innerHTML=FIELDS.map(([k,l,re])=>{const g=HEAD.find(h=>re.test(h));return `<div><label>${l}</label><select data-k="${k}"><option value="">— não informar —</option>${HEAD.map(h=>`<option ${h===g?'selected':''}>${esc(h)}</option>`).join('')}</select></div>`}).join('');
+ $('#map').classList.remove('hide');$('#info').textContent=ROWS.length+' linhas lidas';};
+const num=v=>{if(v===''||v==null)return null;let n=parseFloat(String(v).replace('%','').replace(',','.'));if(isNaN(n))return null;return n>0&&n<1?n*100:n};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function grupo(g,ncm){const full=norm(g),pt=full.split('>').map(x=>x.trim()),x=pt.length>2?pt.slice(2).join(' '):full;if(/gener/.test(x))return'Genérico';if(/\b(referencia|etico|marca)\b/.test(x))return'Referência';if(/simil/.test(x))return'Similar';if(/perfum|higien|cosmet|dermo/.test(full))return'Perfumaria';if(/aliment/.test(full))return'Alimento';
+ if(/^(3003|3004)/.test(ncm))return'Medicamento';if(/^(330[3-5]|3307)/.test(ncm))return'Perfumaria';return g||'Outros'}
+function parsePerfil(t){t=String(t??'');if(!/CST/i.test(t))return null;const sp=t.includes('SP:')?t.split('SP:').pop():t,n=re=>{const x=sp.match(re);return x?parseFloat(x[1]):null},c=sp.match(/CST:?\s*(\d{2,3})/i);let a=n(/Al[ií]q\.?:\s*([\d.]+)/i);if(a==null)a=n(/ICMS\s*([\d.]+)\s*%/i);return{cst:c?c[1]:'',aliq:a,red:n(/Red\. BC ICMS:\s*([\d.]+)/i)||0,deson:n(/Deson\.?:\s*([\d.]+)/i)}}
+const A7=[[/paracetamol|acetaminofeno/,'Paracetamol'],[/tramadol/,'Tramadol'],[/montelucaste/,'Montelucaste de sódio'],[/amoxicilina.*clav|clav.*amoxicilina|amox.*\+.*clav/,'Amoxicilina + Clavulanato'],[/levonorgestrel/,'Levonorgestrel'],[/carbamazepina/,'Carbamazepina'],[/ibuprofeno/,'Ibuprofeno'],[/glicosamina|condroitina/,'Glicosamina/Condroitina']];
+function ativo7(t){const x=A7.find(a=>a[0].test(t));return x?x[1]:null}
+function perExp(n){const a=n.slice(0,4),b=n.slice(0,6);
+ if(a==='3303')return{e:25,s:'d',t:'Perfume paga 25% de ICMS.'};
+ if(a==='3304')return{e:25,s:'d',t:'Cosmético paga 25% de ICMS (anti-solar e bronzeador pagam 18%).'};
+ if(a==='3305')return b==='330510'?{e:18,s:'d',t:'Xampu paga 18% de ICMS.'}:{e:25,s:'d',t:'Produto capilar (exceto xampu) paga 25% de ICMS.'};
+ if(a==='3307')return['330710','330720','330790'].includes(b)?{e:18,s:'d',t:'Barbear, desodorante e solução para lentes pagam 18% de ICMS.'}:{e:25,s:'d',t:'Este item de perfumaria paga 25% de ICMS.'};
+ return{e:18,s:'v',t:'Produto de higiene sem alíquota própria paga 18% de ICMS.'}}
+const MONO=/^(3003|3004|3303|3304|3305|3307|34011190|34012010|96032100)/;
+function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>L.push({sev,campo,a,e,d,s,fx});
+ const ncm=String(r[m.ncm]||'').replace(/\D/g,''),g=grupo(m.grupo?r[m.grupo]:'',ncm),per=g==='Perfumaria'||/^(3303|3304|3305|3307)/.test(ncm),med=!per&&['Genérico','Referência','Similar','Medicamento'].includes(g)&&/^(3002|3003|3004|3006)/.test(ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:''));
+ const raw=m.icms?r[m.icms]:'',P=parsePerfil(raw);let icms=P?P.aliq:(m.icms?num(raw):null),cst=P?P.cst:(m.cst?String(r[m.cst]).trim():'');
+ const pr=m.pis?String(r[m.pis]):'',pp=parsePerfil(pr),pis=pp?pp.cst:pr.replace(/\D/g,'').slice(0,2);
+ if(ncm.length!==8)add('v','NCM',ncm||'vazio','8 dígitos','O NCM está incompleto ou vazio, então não dá para validar o resto. O que fazer: preencher o NCM com 8 dígitos.','aliq');
+ else if(g==='Genérico'&&!/^(3002|3003|3004)/.test(ncm))add('v','NCM do genérico',ncm,'3002, 3003 ou 3004','O NCM deste produto não é o de medicamento comum (30.02 a 30.04). O que fazer: conferir se o NCM do cadastro está correto.','mono');
+ const cu=CUSTOM.find(c=>ncm.startsWith(c.n));
+ if(cu&&icms!=null&&icms!==cu.a)add('d','ICMS (regra própria)',icms+'%',cu.a+'%','Regra cadastrada por você para NCM '+cu.n+'.',null,cu.f);
+ else if(med&&icms!=null&&(cst==='00'||cst==='')){const e=g==='Genérico'?12:18;
+  if(g==='Medicamento'&&icms!==12&&icms!==18)add('d','ICMS',icms+'%','12% ou 18%','Genérico paga 12%; referência e similar pagam 18%. O que fazer: corrigir a alíquota no perfil de ICMS.','gen');
+  else if(g!=='Medicamento'&&icms!==e)add('d','ICMS',icms+'%',e+'%',(g==='Genérico'?'Genérico em SP paga 12%.':'Este tipo de medicamento paga a alíquota geral de 18%.')+' O que fazer: corrigir a alíquota no perfil de ICMS.',g==='Genérico'?'gen':'aliq');
+  else if(g==='Medicamento')add('v','Grupo','não informado','Genérico/Referência/Similar','Sem saber se é genérico, referência ou similar, não dá para confirmar se a alíquota certa é 12% ou 18%. O que fazer: preencher a Classificação do produto.','gen')}
+ if(per&&icms!=null&&ncm.length>=6){const x=perExp(ncm);if(icms!==x.e)add((x.s==='v'||(ncm.startsWith('3304')&&icms===18))?'v':'d','ICMS',icms+'%',x.e+'%',x.t+' O que fazer: conferir com o contador e corrigir a alíquota. A redução de 12% do art. 34 não vale para venda ao consumidor final.','p25')}
+ if((med||per)&&cst){const sr=med?'stm':'stp';
+  if(/^(10|30|70|201|202|203)$/.test(cst))add('d','CST/CSOSN ICMS',cst,'00 / 102','Com ICMS-ST encerrado, venda não deve sair com ST.',sr);
+  else if(/^(60|500)$/.test(cst))add('v','CST/CSOSN ICMS',cst,'00 / 102','O produto está cadastrado como “ICMS já cobrado antecipadamente” (CST 60), mas essa cobrança antecipada acabou em 2026. Assim a venda sai sem ICMS destacado. O que fazer: trocar para CST 00 com a alíquota correta; só mantenha CST 60 para estoque antigo que foi comprado com ST (confirmar com o contador).',sr);
+  else if(cst==='20'&&P&&icms!=null){const ef=Math.round(icms*(1-P.red/100)*100)/100,a=ativo7(txt);
+   if(ef===7&&a){}
+   else if(ef===7&&/amoxicilina/.test(txt)&&!a)add('d','CST 20 (redução de base)',icms+'% com base reduzida em '+P.red+'% = carga de '+ef+'%','12% sem redução (genérico)','No cadastro a alíquota é 12%, mas com a base de cálculo reduzida em 41,67% (CST 20), o que na prática cobra só 7%. A lei só dá esse benefício para amoxicilina + clavulanato. Amoxicilina sozinha não está na lista. O que fazer: confirmar com o contador; se não houver outro benefício, a alíquota correta é 12% e o produto está pagando ICMS a menos.','b7')
+   else add('v','CST 20 (redução de base)',icms+'% com base reduzida em '+P.red+'% = carga de '+ef+'%','sem redução','O produto está com ICMS reduzido (CST 20), mas não achei qual regra da lei dá essa redução. O que fazer: perguntar ao contador ou ao suporte do sistema em qual benefício isso se baseia.',null,'Conferir benefício no RICMS/SP, Anexo II')}
+  else if(/^(40|41|50)$/.test(cst))add('v','CST ICMS',cst+(P&&P.deson?' (deson. '+P.deson+'%)':''),'00 (tributado)','O produto está cadastrado como isento de ICMS (CST 40). Esse tipo de isenção costuma valer só para venda a órgãos públicos e hospitais, não para o balcão. O que fazer: confirmar com o contador se a farmácia pode vender como isento; se não puder, mudar para tributado.',null,'Conferir convênio/benefício no RICMS/SP, Anexo I')}
+ if(m.tot&&cst){const t=String(r[m.tot]).split('SP:').pop(),ok=/isento/i.test(t)?/^(40|41|30)$/:/tributado/i.test(t)?/^(00|20)$/:/substitu/i.test(t)?/^(60|10|70)$/:null;if(ok&&!ok.test(cst))add('d','Totalizador x CST',t.trim()+' / CST '+cst,'—','O cadastro tem duas informações que se contradizem: o totalizador fiscal diz uma coisa e o CST do perfil diz outra. O que fazer: ver qual das duas está certa e corrigir a outra.',null,'Inconsistência interna do cadastro')}
+ if(m.rev&&!String(r[m.rev]??'').trim())add('v','Revisão fiscal','vazio','—','Este produto nunca passou pela revisão fiscal do sistema (o campo UF + Regime está vazio), então a tributação dele pode estar desatualizada. O que fazer: rodar a revisão fiscal deste produto no sistema.',null,'Rotina de revisão fiscal do seu sistema');
+ if(med&&icms!=null&&(cst==='00'||cst==='')&&icms>7){const a=ativo7(txt);if(a)add('v','ICMS (benefício 7%)',icms+'%','7% se enquadrar','O princípio ativo '+a+' tem direito a ICMS de 7% até 31/12/2026, e este produto está com mais que isso. O que fazer: conferir com o contador se o produto se enquadra; se sim, o cadastro está cobrando ICMS a mais.','b7')}
+ if(med&&m.reg&&/^(3002|3003|3004)/.test(ncm)&&!String(r[m.reg]??'').trim())add('v','Registro M.S.','vazio','—','O cadastro não tem o número de registro na Anvisa. Na reforma tributária (a partir de 2027), a redução de 60% do IBS/CBS só vale para medicamento com registro. O que fazer: preencher o Registro M.S. do produto.','lc');
+ if(pis&&MONO.test(ncm)&&med){const lista=m.lista?norm(r[m.lista]):'';
+  if(lista.includes('neutr')){if(pis!=='01')add('d','CST PIS/COFINS',pis,'01','Este medicamento é da lista neutra, que paga PIS/COFINS normal. O que fazer: usar CST 01.','cmed')}
+  else if(lista.includes('posit')){if(!/^(04|06)$/.test(pis))add('d','CST PIS/COFINS',pis,'04 ou 06','Medicamento da lista positiva não paga PIS/COFINS na revenda. O que fazer: usar CST 04 (ou 06).','cmed')}
+  else if(pis!=='04')add(lista.includes('negat')?'d':'v','CST PIS/COFINS',pis,'04',lista.includes('negat')?'Medicamento da lista negativa já teve o PIS/COFINS pago na indústria; a farmácia não paga de novo. O que fazer: usar CST 04.':'Não sei se é lista positiva, negativa ou neutra, e o CST muda conforme a lista. O que fazer: preencher a Lista PIS/COFINS.','mono')}
+ if(pis&&per&&MONO.test(ncm)&&pis!=='04')add('v','CST PIS/COFINS',pis,'04','Este NCM costuma ter o PIS/COFINS pago só na indústria (Lei 10.147/2000). Com CST diferente de 04, a farmácia pode estar pagando PIS/COFINS a mais. O que fazer: confirmar com o contador e, se for o caso, usar CST 04.','mono')
+ const ev=(cu?1:0)+(med&&icms!=null?1:0)+(per&&icms!=null&&ncm.length>=6?1:0)+((med||per)&&cst?1:0)+(pis&&MONO.test(ncm)&&(med||per)?1:0);
+ return{g,L,ev}}
+$('#go').onclick=()=>{const m={};document.querySelectorAll('#mapgrid select').forEach(s=>m[s.dataset.k]=s.value);if(!m.ncm||!m.desc){alert('Indique as colunas Descrição e NCM.');return}
+ OUT=[];ROWS.forEach((r,i)=>{const {g,L,ev}=check(r,m);const p=(m.cod&&r[m.cod]?r[m.cod]+' · ':'')+r[m.desc];if(!L.length)OUT.push(ev?{p,g,k:norm(r[m.desc]),sev:'o',campo:'Conferido',a:'—',e:'—',d:'Conferido nas regras oficiais carregadas e está de acordo.'}:{p,g,k:norm(r[m.desc]),sev:'n',campo:'Sem regra',a:'—',e:'—',d:'Nenhuma regra oficial carregada se aplica a este produto (ex.: alimentos, diabéticos, fraldas). Ele NÃO foi validado. (Grupo lido: '+g+'; NCM: '+(String(r[m.ncm]||'').replace(/\D/g,'')||'vazio')+'; Perfil ICMS: '+(m.icms&&parsePerfil(r[m.icms])?'lido':'não lido')+')'});L.forEach(x=>OUT.push({p,g,k:norm(r[m.desc]),...x}))});
+ const cnt={};OUT.forEach(x=>{(cnt[gfilt(x.g)]||(cnt[gfilt(x.g)]=new Set())).add(x.p)});$('#fg').innerHTML='<option value="">Todos os grupos</option>'+Object.entries(cnt).sort((a,b)=>b[1].size-a[1].size).map(([g,n])=>`<option value="${esc(g)}">${esc(g)} (${n.size})</option>`).join('');ROWS.forEach(r=>{const i=cadInfo(r,m);if(i.k)CAD.set(i.k,i)});$('#cadn').textContent=CAD.size;draw();nav('res')};
+const TAG={d:'Divergente',v:'Verificar',o:'Correto',n:'Sem regra'};
+function draw(){const f=$('#flt').value,fg=$('#fg').value,B=OUT.filter(x=>!fg||gfilt(x.g)===fg),W={};B.forEach(x=>{const r={d:3,v:2,o:1,n:0}[x.sev];if(!(x.p in W)||r>W[x.p])W[x.p]=r});
+ const c=r=>Object.values(W).filter(v=>v===r).length,tot=Object.keys(W).length;
+ $('#resbody').classList.remove('hide');$('#ressub').textContent=tot+' produtos analisados.';
+ $('#stats').innerHTML=[['Produtos',tot,''],['Corretos',c(1),'g'],['Divergentes',c(3),'r'],['A verificar',c(2),'w'],['Sem regra para conferir',c(0),'']].map(s=>`<div class="stat ${s[2]}"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
+ const rows=B.filter(x=>f==='o'||f==='n'?x.sev===f:(x.sev!=='o'&&x.sev!=='n'&&(!f||x.sev===f)));
+ $('#tb').innerHTML=rows.length?rows.map(x=>{const s=SRC[x.s];return `<tr><td>${esc(x.p)}</td><td>${esc(CODES.get(x.k)||'—')}</td><td>${esc(x.g)}</td><td>${esc(x.campo)}</td><td>${esc(x.a)}</td><td>${esc(x.e)}</td><td><span class="tag ${x.sev}">${TAG[x.sev]}</span></td><td>${esc(x.d).replace(' O que fazer:','<br><b>O que fazer:</b>')}<br>${s?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(x.fx||'')}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Nenhum produto neste filtro.</td></tr>'}
+$('#flt').onchange=draw;$('#fg').onchange=draw;
+$('#exp').onclick=()=>{const d=OUT.map(x=>({Produto:x.p,'Cód. Barras/Etiq.':CODES.get(x.k)||'',Grupo:x.g,Campo:x.campo,'Sistema Alpha7':x.a,'Fonte oficial':x.e,Status:TAG[x.sev],Detalhe:x.d,'Base legal':x.s?SRC[x.s].n:(x.fx||''),Link:x.s?SRC[x.s].u:''}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),'Validação');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LEG.map(r=>({Tipo:r[0],Termo:r[1],Significado:r[2]}))),'Legenda');XLSX.writeFile(wb,'validacao-fiscal.xlsx')};
+$('#tpl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Codigo:'789001',Descricao:'Dipirona 500mg 10 cp',NCM:'30049099',Grupo:'Genérico','ICMS %':12,'CST ICMS':'00','CST PIS/COFINS':'04','Lista CMED':'Negativa'},{Codigo:'789002',Descricao:'Shampoo 350ml',NCM:'33051000',Grupo:'Perfumaria','ICMS %':25,'CST ICMS':'00','CST PIS/COFINS':'04','Lista CMED':''}]),'Produtos');XLSX.writeFile(wb,'modelo-produtos.xlsx')};
+</script></body></html>
