@@ -47,7 +47,7 @@ a{color:var(--brand)}@media (prefers-color-scheme:dark){a{color:var(--support)}}
 <section id="res" class="hide"><h2>Resultados</h2><p class="sub" id="ressub">Nenhuma validação feita ainda.</p>
 <div id="resbody" class="hide"><div class="stats" id="stats"></div>
 <div class="row" style="margin:0 0 16px"><div style="width:300px"><select id="fg"><option value="">Todos os grupos</option></select></div><div style="width:220px"><select id="flt"><option value="">Todos os status</option><option value="d">Somente divergentes</option><option value="v">Somente a verificar</option><option value="o">Somente corretos</option><option value="n">Sem regra para conferir</option></select></div><button class="b p" id="exp">Exportar resultado (.xlsx)</button></div>
-<div class="wrap card" style="padding:0"><table><thead><tr><th>Produto</th><th>Cód. Barras/Etiq.</th><th>Grupo</th><th>Onde está o problema</th><th>Sistema Alpha7</th><th>Fonte oficial</th><th>Status</th><th>Motivo e base legal</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+<div class="wrap card" style="padding:0"><table><thead><tr><th>Produto</th><th>Cód. Barras/Etiq.</th><th>Grupo</th><th>Onde está o problema</th><th>Sistema Alpha7</th><th>Fonte oficial</th><th>Status</th><th>Confirmação da fonte</th><th>Motivo e base legal</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
 
 <section id="reg" class="hide"><h2>Regras e fontes</h2><p class="sub">Base usada pelo validador (UF SP). Cada regra mostra o ato legal e o nível de confirmação. Revise com seu contador antes de corrigir cadastros.</p>
 <div class="wrap card" style="padding:0"><table><thead><tr><th>Regra</th><th>Vigência</th><th>Fonte oficial</th><th>Verificação</th></tr></thead><tbody id="rules"></tbody></table></div>
@@ -79,11 +79,14 @@ const SRC={
  zero:{n:'Lei 10.925/2004, art. 1º – alíquota zero de PIS/COFINS para higiene bucal (posição 33.06)',u:'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/L10.925compilada.htm'},
  cmed:{n:'CMED/Anvisa – listas positiva, negativa e neutra',u:'https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed'},
  lc:{n:'LC 214/2025, arts. 133 e 146 – IBS/CBS (Planalto)',u:'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'}};
+// Fontes NÃO lidas na íntegra no site oficial (só por trechos). Regras baseadas nelas nunca dão "Divergente": viram "Verificar".
+const PARCIAL=new Set(['mono','zero','cmed','lc']);
+const NIVEL=k=>!k?'Sem regra de lei (consistência do cadastro)':PARCIAL.has(k)?'Fonte oficial conferida só por trechos: confirmar com o contador':'Texto oficial lido na íntegra';
 const RULES=[
  ['Genérico: ICMS 12% nas operações internas','Vigente','gen','Texto oficial lido na íntegra'],
  ['Demais medicamentos e mercadorias sem alíquota específica: 18%','Vigente','aliq','Texto oficial lido na íntegra'],
  ['Medicamentos listados (paracetamol, tramadol, montelucaste, amoxicilina + clavulanato, levonorgestrel, carbamazepina, ibuprofeno, glicosamina/condroitina): carga de 7%','Até 31/12/2026','b7','Texto oficial lido na íntegra. Amoxicilina isolada NÃO consta da lista'],
- ['Alcance do benefício de 7%: ativo isolado ou combinado entre si, conforme a ação terapêutica; paracetamol + cafeína não entra','Vigente','rc7','Resposta de consulta lida na íntegra'],
+ ['Alcance do benefício de 7%: ativo isolado ou combinado entre si, conforme a ação terapêutica; paracetamol + cafeína não entra','Vigente','rc7','Texto oficial lido na íntegra'],
  ['Creme dental (3306.10) e escova de dentes não elétrica (9603.21): ICMS 12%','Desde 10/01/2006','a54','Texto oficial do art. 54, XVIII lido na íntegra'],
  ['Preservativos (4014.10): ICMS 7%','Vigente','a53','Texto oficial do art. 53, IV lido na íntegra'],
  ['Soluções parenterais listadas (soro fisiológico, glicose, ringer, água para injeção etc., NCM 3004.90.99): ICMS 12%','Vigente','a54','Texto oficial do art. 54, XVII lido na íntegra'],
@@ -105,7 +108,8 @@ const LEG=[
 ['Coluna','Status','Resultado da conferência (veja os status abaixo).'],
 ['Coluna','Motivo e base legal','Explicação em linguagem simples, o que fazer e o link do artigo ou portaria usada.'],
 ['Status','Correto','Foi conferido contra a regra oficial e está de acordo.'],
-['Status','Divergente','O cadastro contradiz um texto oficial lido, ou duas informações do próprio cadastro se contradizem. Vale corrigir após confirmar com o contador.'],
+['Status','Divergente','O cadastro contradiz um texto oficial lido na íntegra, ou duas informações do próprio cadastro se contradizem. Vale corrigir após confirmar com o contador.'],
+['Coluna','Confirmação da fonte','Se a regra usada foi lida no texto oficial completo ou só por trechos. Regra conferida só por trechos nunca gera Divergente: aparece como Verificar, com aviso.'],
 ['Status','Verificar','Pode estar certo ou errado e depende de conferência: no sistema, em documento ou com o contador. Avisos de cadastro incompleto também ficam aqui.'],
 ['Status','Sem regra para conferir','Nenhuma regra oficial carregada se aplica ao produto (ex.: alimentos, brinquedos). Ele NÃO foi validado.'],
 ['Conferência','NCM / NCM do genérico','O NCM precisa ter 8 dígitos e, para medicamento, estar nas posições 3002 a 3004.'],
@@ -202,7 +206,7 @@ function perExp(n){const a=n.slice(0,4),b=n.slice(0,6);
  return{e:18,s:'v',t:'Produto de higiene sem alíquota própria paga 18% de ICMS.'}}
 const MONO=/^(?!30039056|30049046)(3003|3004|3303|3304|3305|3307|34011190|34012010|96032100)/;
 const ZERO=/^3306/; // higiene bucal: alíquota zero (Lei 10.925/2004), não monofásico
-function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>L.push({sev,campo,a,e,d,s,fx});
+function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>{if(sev==='d'&&(!s?!/^Totalizador/.test(campo):PARCIAL.has(s))){sev='v';d+=' (Aviso: a regra não foi confirmada no texto oficial completo, por isso aparece como Verificar.)'}L.push({sev,campo,a,e,d,s,fx})};
  const ncm=String(r[m.ncm]||'').replace(/\D/g,''),g=grupo(m.grupo?r[m.grupo]:'',ncm),per=g==='Perfumaria'||/^(3303|3304|3305|3307)/.test(ncm),med=!per&&['Genérico','Referência','Similar','Medicamento'].includes(g)&&/^(3002|3003|3004|3006)/.test(ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:''));
  const raw=m.icms?r[m.icms]:'',P=parsePerfil(raw);let icms=P?P.aliq:(m.icms?num(raw):null),cst=P?P.cst:(m.cst?ncst(r[m.cst]):'');
  const pr=m.pis?String(r[m.pis]):'',pp=parsePerfil(pr),pis=pp?pp.cst:ncst(pr.replace(/\D/g,'').slice(0,2));
@@ -251,8 +255,8 @@ function draw(){const f=$('#flt').value,fg=$('#fg').value,B=OUT.filter(x=>!fg||g
  $('#resbody').classList.remove('hide');$('#ressub').textContent=tot+' produtos analisados.';
  $('#stats').innerHTML=[['Produtos',tot,''],['Corretos',c(1),'g'],['Divergentes',c(3),'r'],['A verificar',c(2),'w'],['Sem regra para conferir',c(0),'']].map(s=>`<div class="stat ${s[2]}"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
  const rows=B.filter(x=>f==='o'||f==='n'?x.sev===f:(x.sev!=='o'&&x.sev!=='n'&&(!f||x.sev===f)));
- $('#tb').innerHTML=rows.length?rows.map(x=>{const s=SRC[x.s];return `<tr><td>${esc(x.p)}</td><td>${esc(CODES.get(x.k)||'—')}</td><td>${esc(x.g)}</td><td>${esc(x.campo)}</td><td>${esc(x.a)}</td><td>${esc(x.e)}</td><td><span class="tag ${x.sev}">${TAG[x.sev]}</span></td><td>${esc(x.d).replace(' O que fazer:','<br><b>O que fazer:</b>')}<br>${s?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(x.fx||'')}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Nenhum produto neste filtro.</td></tr>'}
+ $('#tb').innerHTML=rows.length?rows.map(x=>{const s=SRC[x.s];return `<tr><td>${esc(x.p)}</td><td>${esc(CODES.get(x.k)||'—')}</td><td>${esc(x.g)}</td><td>${esc(x.campo)}</td><td>${esc(x.a)}</td><td>${esc(x.e)}</td><td><span class="tag ${x.sev}">${TAG[x.sev]}</span></td><td class="muted">${x.sev==='o'||x.sev==='n'?'—':esc(NIVEL(x.s))}</td><td>${esc(x.d).replace(' O que fazer:','<br><b>O que fazer:</b>')}<br>${s?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(x.fx||'')}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Nenhum produto neste filtro.</td></tr>'}
 $('#flt').onchange=draw;$('#fg').onchange=draw;
-$('#exp').onclick=()=>{const d=OUT.map(x=>({Produto:x.p,'Cód. Barras/Etiq.':CODES.get(x.k)||'',Grupo:x.g,Campo:x.campo,'Sistema Alpha7':x.a,'Fonte oficial':x.e,Status:TAG[x.sev],Detalhe:x.d,'Base legal':x.s?SRC[x.s].n:(x.fx||''),Link:x.s?SRC[x.s].u:''}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),'Validação');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LEG.map(r=>({Tipo:r[0],Termo:r[1],Significado:r[2]}))),'Legenda');XLSX.writeFile(wb,'validacao-fiscal.xlsx')};
+$('#exp').onclick=()=>{const d=OUT.map(x=>({Produto:x.p,'Cód. Barras/Etiq.':CODES.get(x.k)||'',Grupo:x.g,Campo:x.campo,'Sistema Alpha7':x.a,'Fonte oficial':x.e,Status:TAG[x.sev],'Confirmação da fonte':x.sev==='o'||x.sev==='n'?'':NIVEL(x.s),Detalhe:x.d,'Base legal':x.s?SRC[x.s].n:(x.fx||''),Link:x.s?SRC[x.s].u:''}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),'Validação');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LEG.map(r=>({Tipo:r[0],Termo:r[1],Significado:r[2]}))),'Legenda');XLSX.writeFile(wb,'validacao-fiscal.xlsx')};
 $('#tpl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Codigo:'789001',Descricao:'Dipirona 500mg 10 cp',NCM:'30049099',Grupo:'Genérico','ICMS %':12,'CST ICMS':'00','CST PIS/COFINS':'04','Lista CMED':'Negativa'},{Codigo:'789002',Descricao:'Shampoo 350ml',NCM:'33051000',Grupo:'Perfumaria','ICMS %':25,'CST ICMS':'00','CST PIS/COFINS':'04','Lista CMED':''}]),'Produtos');XLSX.writeFile(wb,'modelo-produtos.xlsx')};
 </script></body></html>
