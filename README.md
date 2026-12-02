@@ -33,5 +33,10 @@ Exporta Excel (resumo por loja e mês + diferenças por produto + premissas) e P
 
 Lojas cadastradas (código, nome, CNPJ) ficam na constante `LOJAS` do `index.html`.
 
-Ainda não conferido nos XMLs: substituição tributária de alimentos e bebidas, isenções específicas
-(aparecem como "Verificar") e o crédito do estoque com ST (Portaria CAT 28/2020).
+Substituição tributária de todos os segmentos (alimentos, bebidas, limpeza, papelaria…) vem da tabela completa
+da Portaria CAT 68/2019 embutida no `index.html` (760 itens, com a data de saída de cada um), ligada pelo CEST da nota.
+Para atualizar a tabela: salve a página oficial da CAT 68/2019 e rode
+`python3 ferramentas/gerar_st.py pagina.html index.html`.
+
+Ainda não conferido: alíquotas próprias de alimentos que saíram da ST (estimadas em 18%, como "Verificar"),
+isenções específicas e o crédito do estoque com ST (Portaria CAT 28/2020).
