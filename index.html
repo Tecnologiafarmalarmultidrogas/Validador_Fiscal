@@ -194,7 +194,7 @@ $('#cadd').onclick=()=>{const n=$('#cn').value.replace(/\D/g,''),a=num($('#ca').
 $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
  ROWS=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});HEAD=Object.keys(ROWS[0]||{});
  $('#mapgrid').innerHTML=FIELDS.map(([k,l,re])=>{const g=HEAD.find(h=>re.test(h));return `<div><label>${l}</label><select data-k="${k}"><option value="">— não informar —</option>${HEAD.map(h=>`<option ${h===g?'selected':''}>${esc(h)}</option>`).join('')}</select></div>`}).join('');
- $('#map').classList.remove('hide');$('#info').textContent=ROWS.length+' linhas lidas';};
+ $('#map').classList.remove('hide');$('#info').textContent=ROWS.length.toLocaleString('pt-BR')+' linhas lidas'+(BAR.size?' · lista de códigos de barras carregada':'');};
 const num=v=>{if(v===''||v==null)return null;let n=parseFloat(String(v).replace('%','').replace(',','.'));if(isNaN(n))return null;return n>0&&n<1?n*100:n};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function grupo(g,ncm){const full=norm(g),pt=full.split('>').map(x=>x.trim()).filter(Boolean);if(pt.length>1&&pt[0]==='principal')pt.shift();
@@ -362,8 +362,8 @@ $('#barf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$
   const cP=h(/^codigo produto|^cod\.? produto/),cB=h(/^barra|^cod.*barra|^ean|^gtin/),cE=h(/^etiqueta/);if(!cP||(!cB&&!cE))throw 0;BAR=new Map();ETQ=new Map();let nb=0;
   a.forEach(r=>{const k=codKey(r[cP]);if(!k)return;const o=BAR.get(k)||(BAR.set(k,{eans:[],etqs:[]}),BAR.get(k)),b=String(r[cB]??'').replace(/\D/g,''),t=codKey(r[cE]);if(b.length>=8&&!o.eans.includes(b)){o.eans.push(b);nb++}if(t){o.etqs.push(t);ETQ.set(t,k)}});
   const ok=[...BAR.values()].filter(o=>o.eans.some(x=>cmedGet(x))).length;
-  msg.textContent='Lista carregada: '+BAR.size+' produtos, '+nb+' códigos de barras, '+ETQ.size+' etiquetas ('+ok+' produtos encontrados na CMED).';
-  if(ROWS.length&&OUT.length){goRun(false);msg.textContent+=' Cadastro revalidado.'}}
+  msg.innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras carregada:</b> '+BAR.size.toLocaleString('pt-BR')+' produtos, '+nb.toLocaleString('pt-BR')+' códigos de barras, '+ETQ.size.toLocaleString('pt-BR')+' etiquetas ('+ok.toLocaleString('pt-BR')+' produtos encontrados na CMED). '+(ROWS.length&&OUT.length?'<b>Cadastro revalidado com os códigos de barras.</b>':'<b>Agora clique em “Validar produtos”: a validação usa as duas planilhas.</b>');
+  if(ROWS.length&&OUT.length)goRun(false);$('#info').textContent=(ROWS.length?ROWS.length.toLocaleString('pt-BR')+' linhas lidas':'')+' · lista de códigos de barras carregada'}
  catch(x){msg.textContent='Não consegui ler essa lista. Ela precisa ter as colunas “Codigo Produto” e “Barra” (ou “Etiqueta”).'}};
 $('#cmedf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$('#cmedmsg');msg.textContent='Lendo a lista…';
  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),sn=wb.SheetNames.find(n=>/PMC|PMVG/i.test(n))||wb.SheetNames[wb.SheetNames.length-1],a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''}),hi=a.findIndex(r=>r.some(c=>/SUBST/i.test(c)));if(hi<0)throw 0;
