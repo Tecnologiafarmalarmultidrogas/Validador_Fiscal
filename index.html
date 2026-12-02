@@ -83,7 +83,7 @@ const RULES=[
  ['Alcance do benefício de 7%: ativo isolado ou combinado entre si, conforme a ação terapêutica; paracetamol + cafeína não entra','Vigente','rc7','Resposta de consulta lida na íntegra'],
  ['Medicamentos sem ICMS-ST em SP','Desde 01/01/2026','stm','Resposta de consulta oficial confirma a revogação do Anexo IX'],
  ['Perfumaria, higiene e cosméticos sem ICMS-ST em SP','Desde 01/04/2026','stp','Ato citado em fontes de mercado; texto no DOE ainda não lido por mim'],
- ['Perfumaria por NCM: 3303 e 3304 = 25% (anti-solar e bronzeador 18%); 3305 = 25%, exceto xampu 3305.10; 3307 = 25%, exceto 3307.20 e códigos de barbear e lentes; demais = 18%','Vigente','p25','Exceções lidas em trecho do portal oficial; confirmar a redação integral'],
+ ['Perfumaria por NCM: 3303 e 3304 = 25% (anti-solar e bronzeador 18%); 3305 = 25%, exceto xampu 3305.10; 3307 = 25%, exceto desodorante 3307.20 e os códigos antigos 3307.10.0100 e 3307.90.0500 (pós-barba paga 25%); 3306 e demais = 18%','Vigente','p25','Exceções conferidas nas Respostas à Consulta 18477/2018, 30367/2024 e 32879/2025'],
  ['Redução de base do art. 34 (carga 12%) vale só para saída de fabricante ou atacadista; varejo ao consumidor final não usa','Até 31/12/2026','prim','Texto oficial do art. 34 lido; interpretação do varejo vem de consulta noticiada'],
  ['PIS/COFINS monofásico: revenda a alíquota zero (CST 04) para NCM da Lei 10.147/2000','Vigente até 2026','mono','Lei não lida na íntegra; lista de NCM vinda de fonte de mercado'],
  ['Medicamento na lista neutra: PIS/COFINS normal (CST 01); lista positiva: alíquota zero','Vigente até 2026','cmed','Depende da classificação da CMED'],
@@ -178,7 +178,8 @@ function perExp(n){const a=n.slice(0,4),b=n.slice(0,6);
  if(a==='3303')return{e:25,s:'d',t:'Perfume paga 25% de ICMS.'};
  if(a==='3304')return{e:25,s:'d',t:'Cosmético paga 25% de ICMS (anti-solar e bronzeador pagam 18%).'};
  if(a==='3305')return b==='330510'?{e:18,s:'d',t:'Xampu paga 18% de ICMS.'}:{e:25,s:'d',t:'Produto capilar (exceto xampu) paga 25% de ICMS.'};
- if(a==='3307')return['330710','330720','330790'].includes(b)?{e:18,s:'d',t:'Barbear, desodorante e solução para lentes pagam 18% de ICMS.'}:{e:25,s:'d',t:'Este item de perfumaria paga 25% de ICMS.'};
+ if(a==='3307')return b==='330720'?{e:18,s:'d',t:'Desodorante corporal e antiperspirante pagam 18% de ICMS (exceção expressa do art. 55, IV).'}:(b==='330710'||b==='330790')?{e:25,s:'v',t:'Em regra paga 25%. A lei só exclui códigos antigos específicos (3307.10.0100 e 3307.90.0500 da NBM de 1996); pós-barba paga 25% (RC 32879/2025). Produtos como solução para lentes podem ser 18%.'}:{e:25,s:'d',t:'Este item de perfumaria paga 25% de ICMS.'};
+ if(a==='3306')return{e:18,s:'d',t:'Higiene bucal (pasta, fio dental, enxaguante) não está no art. 55, IV: paga 18% de ICMS.'};
  return{e:18,s:'v',t:'Produto de higiene sem alíquota própria paga 18% de ICMS.'}}
 const MONO=/^(3003|3004|3303|3304|3305|3307|34011190|34012010|96032100)/;
 function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>L.push({sev,campo,a,e,d,s,fx});
