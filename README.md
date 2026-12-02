@@ -10,6 +10,12 @@ Para usar: abra `index.html` no navegador. Tudo roda localmente; nenhum dado sai
 As regras e as fontes oficiais usadas ficam na aba **Regras e fontes**.
 O resultado é uma estimativa: a apuração oficial é do escritório de contabilidade.
 
+## Arquivos do Alpha7 para importar
+1. **Planilha de produtos** (relatório completo, com Perfil ICMS, Perfil PIS, NCM, CEST, Classificação…): perfil fiscal.
+2. **Lista de códigos de barras e etiquetas** (Codigo Produto, Barra, Etiqueta): opcional, mas recomendada.
+   É cruzada com a planilha 1 pelo código do produto. Traz os códigos de barras (para usar a CMED) e a
+   etiqueta, que é o código que vai nas notas (`cProd` do XML), para ligar notas e cadastro sem depender da descrição.
+
 ## Lista oficial CMED/Anvisa (medicamentos)
 O `index.html` já traz embutida a lista de preços da CMED/Anvisa (código de barras → substância, tipo de produto,
 lista PIS/COFINS e registro). Com a coluna de código de barras mapeada, o validador usa esses dados oficiais
