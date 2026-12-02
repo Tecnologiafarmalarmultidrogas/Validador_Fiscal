@@ -24,6 +24,19 @@ A CMED publica lista nova todo mês em gov.br/anvisa (Medicamentos › CMED › 
 - UF: São Paulo
 - Regime tributário: **Lucro Real** (PIS/COFINS não cumulativo, 1,65% + 7,6% = 9,25%, sem ICMS na base)
 
-## Próximo passo
-Relatório "pago a mais / pago a menos" por mês e por produto, com a regra vigente na data de cada venda.
-Aguardando relatório de vendas do Alpha7 com data e código de barras (ou XMLs das NFC-e/NF-e).
+## Vendas pelos XMLs (pago a mais / pago a menos)
+Aba **Vendas (XML)**: carregue os XMLs das NFC-e/NF-e (.zip de uma loja, .zip com todas, vários .zip ou .xml).
+A loja é reconhecida pelo CNPJ do emitente; notas com evento de cancelamento são excluídas.
+Cada item é comparado com a regra vigente **na data da venda** (fim da ST de medicamentos em 01/01/2026 e de
+perfumaria/higiene em 01/04/2026; carga de 7% até 31/12/2026). Frete e outras despesas entram na base (LC 87/96).
+Exporta Excel (resumo por loja e mês + diferenças por produto + premissas) e PDF.
+
+Lojas cadastradas (código, nome, CNPJ) ficam na constante `LOJAS` do `index.html`.
+
+Substituição tributária de todos os segmentos (alimentos, bebidas, limpeza, papelaria…) vem da tabela completa
+da Portaria CAT 68/2019 embutida no `index.html` (760 itens, com a data de saída de cada um), ligada pelo CEST da nota.
+Para atualizar a tabela: salve a página oficial da CAT 68/2019 e rode
+`python3 ferramentas/gerar_st.py pagina.html index.html`.
+
+Ainda não conferido: alíquotas próprias de alimentos que saíram da ST (estimadas em 18%, como "Verificar"),
+isenções específicas e o crédito do estoque com ST (Portaria CAT 28/2020).
