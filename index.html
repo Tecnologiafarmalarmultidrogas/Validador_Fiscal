@@ -277,11 +277,17 @@ ST_EMB.forEach(x=>{if(!STC.has(x.c))STC.set(x.c,[]);STC.get(x.c).push(x);x.m.for
 // e nunca para NCMs que misturam produtos com e sem ST (suplementos 2106, bebidas 2202, plásticos 3926 etc.)
 // Anexos típicos do varejo farmacêutico. Nos demais (autopeças, veículos, construção, ferramentas, eletrônicos…) a ST depende do uso do produto: o CEST sozinho não basta
 const ST_ANEXO_FARMA=new Set(['I','III','IV','IX','X','XI','XIII','XVI','XIX','XX']);
+// Autopeças (XIV), veículos (V, VI) e pneus (VII): a ST é só para esses produtos (ex.: art. 313-O do RICMS/SP, "saída das autopeças");
+// numa farmácia, um CEST desses anexos é erro de cadastro (ex.: bomba tira-leite com CEST de "bomba de vácuo")
+const ST_FORA=new Set(['V','VI','VII','XIV']);
+// A descrição do produto precisa ter alguma palavra do item da portaria (ex.: "LEITE EM PO NINHO" x "Leite em pó")
+const ST_STOP=new Set(['outros','outras','inclusive','exceto','recipiente','recipientes','conteudo','inferior','superior','igual','embalagem','embalagens','capacidade','destinados','destinadas','produtos','preparacoes','classificados','mesmo']);
+function stDescOk(it,desc){const t=norm(desc).replace(/[^a-z0-9 ]/g,' '),w=norm(it.d).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=4&&!ST_STOP.has(x));return w.some(x=>t.includes(x.slice(0,5)))}
 const ST_NCM_AMPLO=/^(2106|2202|3926|9018|3003|3004|3304|3307|3401|1806|1704|1905)/;
 function stInfo(ncm,cest){ncm=String(ncm||'');const c=String(cest||'').replace(/\D/g,'');let it=null,how='ncm';
  if(c&&STC.has(c)){const L=STC.get(c),ok=L.find(x=>x.m.some(p=>ncm.startsWith(p)));it=ok||L[0];how=ok?'cest':'cest-ncm'}
  else if(!ST_NCM_AMPLO.test(ncm)){const h=STN.find(([p])=>p.length>=5&&ncm.startsWith(p));if(h){it=h[1];how=c?'ncm-cest-fora':'ncm'}}
- if(!it)return null;return{it,how,f:it.f,d:it.f?fmtD(it.f):null,s:it.a==='IX'?'stm':it.a==='XI'?'stp':'st68',a:'Anexo '+it.a+' da CAT 68/2019 ('+it.n.toLowerCase()+'), item '+it.i+', CEST '+it.c.replace(/(\d{2})(\d{3})(\d{2})/,'$1.$2.$3')+' – '+it.d}}
+ if(!it||ST_FORA.has(it.a))return null;return{it,how,f:it.f,d:it.f?fmtD(it.f):null,s:it.a==='IX'?'stm':it.a==='XI'?'stp':'st68',a:'Anexo '+it.a+' da CAT 68/2019 ('+it.n.toLowerCase()+'), item '+it.i+', CEST '+it.c.replace(/(\d{2})(\d{3})(\d{2})/,'$1.$2.$3')+' – '+it.d}}
 function stFim(n){const x=stInfo(n,'');return x&&x.f&&x.f<=HOJE_ISO?x:null}
 function stVig(n,c){const x=stInfo(n,c);return x&&(!x.f||x.f>HOJE_ISO)?x:null}
 function perExp(n,t){const a=n.slice(0,4),b=n.slice(0,6);
@@ -414,7 +420,7 @@ function lerXml(txt){const d=new DOMParser().parseFromString(txt,'text/xml'),r=d
 // Regra vigente na data da venda: retorna {st, aliq, cheia, mot, src, conf} ou null (sem regra)
 function regraData(i,dt){const ncm=i.ncm,t=norm(i.desc),cm=cmedGet(i.ean),cad=(ETQ.has(codKey(i.cod))&&CAD_COD.get(ETQ.get(codKey(i.cod))))||CAD_EAN.get(eanKey(i.ean))||CAD.get(norm(i.desc));
  const isMed=!!cm||/^300[1-6]/.test(ncm),st=stInfo(ncm,i.cest);
- if(st&&(!st.f||dt<st.f))return{st:true,aliq:0,mot:'Na data da venda o produto estava na substituição tributária: '+st.a+(st.d?' (saiu da ST em '+st.d+')':' (ST vigente)')+'. O ICMS é retido na compra e a venda sai com CST 60, sem ICMS.'+(i.vicms>0?' Esta nota destacou ICMS de novo: pago a mais, se a compra veio com ST.':'')+(st.how==='cest'&&!ST_ANEXO_FARMA.has(st.it.a)?' (Neste segmento a substituição tributária só vale para o uso descrito no item, ex.: autopeças só para veículos; o CEST pode estar errado no cadastro: conferir.)':st.how==='cest'?'':st.how==='cest-ncm'?' (O CEST da nota é deste item, mas o NCM não bate com ele: conferir o CEST e o NCM do cadastro.)':st.how==='ncm-cest-fora'?' (Encontrado pelo NCM; o CEST da nota não está na lista de SP: conferir o CEST.)':' (Encontrado pelo NCM, a nota não tem CEST: conferir.)'),src:st.s,conf:st.how==='cest'&&ST_ANEXO_FARMA.has(st.it.a)?'d':'v'};
+ if(st&&(!st.f||dt<st.f))return{st:true,aliq:0,mot:'Na data da venda o produto estava na substituição tributária: '+st.a+(st.d?' (saiu da ST em '+st.d+')':' (ST vigente)')+'. O ICMS é retido na compra e a venda sai com CST 60, sem ICMS.'+(i.vicms>0?(st.how==='cest'&&ST_ANEXO_FARMA.has(st.it.a)&&!stDescOk(st.it,i.desc)?' A nota destacou ICMS, mas a descrição do produto não corresponde ao item da portaria: o CEST do cadastro pode estar errado e o produto pode não ter ST. Conferir o CEST.':' Esta nota destacou ICMS de novo: pago a mais, se a compra veio com ST.'):'')+(st.how==='cest'&&!ST_ANEXO_FARMA.has(st.it.a)?' (Neste segmento a substituição tributária só vale para o uso descrito no item, ex.: autopeças só para veículos; o CEST pode estar errado no cadastro: conferir.)':st.how==='cest'?'':st.how==='cest-ncm'?' (O CEST da nota é deste item, mas o NCM não bate com ele: conferir o CEST e o NCM do cadastro.)':st.how==='ncm-cest-fora'?' (Encontrado pelo NCM; o CEST da nota não está na lista de SP: conferir o CEST.)':' (Encontrado pelo NCM, a nota não tem CEST: conferir.)'),src:st.s,conf:st.how==='cest'&&ST_ANEXO_FARMA.has(st.it.a)&&(i.vicms===0||stDescOk(st.it,i.desc))?'d':'v'};
  const sf=st&&st.f&&dt>=st.f?st:null;
  if(/^(40|41|50)$/.test(i.cst)){const r0=regraData({...i,cst:''},dt);if(r0&&!r0.st)return{...r0,conf:'v',mot:'A nota saiu isenta (CST '+i.cst+'). Sem isenção, seria: '+r0.mot+' Pode existir isenção específica (ex.: medicamentos para câncer, Convênio ICMS 162/94) que não foi conferida: confirmar com a contabilidade.'};return r0}
  const sp=spec(ncm,t);if(sp)return{aliq:sp.e,cheia:sp.e,mot:sp.t,src:sp.src,conf:sp.s};
