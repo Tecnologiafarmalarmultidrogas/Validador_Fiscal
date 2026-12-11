@@ -265,9 +265,9 @@ function ctx(r,m){const ncm=String(r[m.ncm]||'').replace(/\D/g,''),gCad=grupo(m.
 function ativo7(t){const x=A7.find(a=>a[0].test(t));return x&&!NAO7.test(t)?x[1]:null}
 // Alíquotas específicas do RICMS/SP conferidas no texto oficial (art. 53, IV; art. 54, XVII e XVIII)
 function spec(n,t){
- if(/^401410/.test(n))return{e:7,s:'d',t:'Preservativo paga 7% de ICMS (RICMS/SP, art. 53, IV).',src:'a53'};
- if(/^33061/.test(n))return{e:12,s:'d',t:'Creme dental (dentifrício) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
- if(/^960321/.test(n))return/el[eé]tric/.test(t)?{e:18,s:'d',t:'Escova de dentes elétrica fica fora do art. 54, XVIII: paga 18% de ICMS.',src:'aliq'}:{e:12,s:'d',t:'Escova de dentes (não elétrica) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
+ if(/^401410/.test(n))return{e:7,s:/preserv|camisinha/.test(t)?'d':'v',t:'Preservativo paga 7% de ICMS (RICMS/SP, art. 53, IV).',src:'a53'};
+ if(/^33061/.test(n))return{e:12,s:/creme dental|cr\.? ?dent|gel dental|pasta (de )?dente|pasta dental|dentifric|dental/.test(t)?'d':'v',t:'Creme dental (dentifrício) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
+ if(/^960321/.test(n))return!/escova|esc\.? ?dent/.test(t)||/refil/.test(t)?{e:/el[eé]tric/.test(t)?18:12,s:'v',t:'Pelo NCM seria escova de dentes (12%, ou 18% se elétrica), mas a descrição não confirma que o produto é uma escova de dentes inteira (ex.: massageador de gengiva, refil): conferir a classificação.',src:'a54'}:/el[eé]tric/.test(t)?{e:18,s:'d',t:'Escova de dentes elétrica fica fora do art. 54, XVIII: paga 18% de ICMS.',src:'aliq'}:{e:12,s:'d',t:'Escova de dentes (não elétrica) paga 12% de ICMS (RICMS/SP, art. 54, XVIII).',src:'a54'};
  if(n==='30049099'&&!/nasal|jato|spray|gota|rino|lagrim|colirio|oftalm/.test(t)&&/soro|cloreto de sodio|ringer|glicofisiol|agua (para|p\/?) ?inje|manitol|dextran|bicarbonato de sodio|glicose/.test(t))return{e:12,s:'v',t:'Solução parenteral (soro, ringer, água para injeção etc.) paga 12% de ICMS (RICMS/SP, art. 54, XVII), se for um dos itens da lista. O que fazer: conferir se o produto está na lista do inciso XVII.',src:'a54'};
  return null}
 // Substituição tributária: tabela completa da Portaria CAT 68/2019 (texto consolidado oficial), com a data de saída de cada item
@@ -283,7 +283,7 @@ const ST_ANEXO_FARMA=new Set(['I','III','IV','IX','X','XI','XIII','XVI','XIX','X
 const ST_FORA=new Set(['V','VI','VII','XIV']);
 // A descrição do produto precisa ter alguma palavra do item da portaria (ex.: "LEITE EM PO NINHO" x "Leite em pó")
 const ST_STOP=new Set(['outros','outras','inclusive','exceto','recipiente','recipientes','conteudo','inferior','superior','igual','embalagem','embalagens','capacidade','destinados','destinadas','produtos','preparacoes','classificados','mesmo']);
-function stDescOk(it,desc){const t=norm(desc).replace(/[^a-z0-9 ]/g,' '),w=norm(it.d).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=4&&!ST_STOP.has(x));return w.some(x=>t.includes(x.slice(0,5)))}
+function stDescOk(it,desc){const t=' '+norm(desc).replace(/[^a-z0-9 ]/g,' ')+' ',w=norm(it.d).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>=4&&!ST_STOP.has(x));if(!w.length)return false;const has=x=>t.includes(' '+x.slice(0,Math.min(5,x.length)));return has(w[0])||w.filter(has).length>=2} // palavra principal do item (ex.: "Leite", "Bebidas") ou duas palavras do item
 const ST_NCM_AMPLO=/^(2106|2202|3926|9018|3003|3004|3304|3307|3401|1806|1704|1905)/;
 function stInfo(ncm,cest){ncm=String(ncm||'');const c=String(cest||'').replace(/\D/g,'');let it=null,how='ncm';
  if(c&&STC.has(c)){const L=STC.get(c),ok=L.find(x=>x.m.some(p=>ncm.startsWith(p)));it=ok||L[0];how=ok?'cest':'cest-ncm'}
@@ -421,7 +421,8 @@ function lerXml(txt){const d=new DOMParser().parseFromString(txt,'text/xml'),r=d
 // Regra vigente na data da venda: retorna {st, aliq, cheia, mot, src, conf} ou null (sem regra)
 // Proteção: se a descrição do produto não bate com o NCM da nota (ex.: xampu fora do 3305.10), a regra que depende do NCM
 // não pode virar "pago a mais/menos" com certeza: vai para Verificar
-function regraData(i,dt){const r=regraBase(i,dt);if(!r||r.conf!=='d'||cmedGet(i.ean))return r;const k=kwNcm(norm(i.desc),String(i.ncm||''));
+function regraData(i,dt){const r=regraBase(i,dt);if(!r||r.conf!=='d'||cmedGet(i.ean))return r;
+ if(!r.st&&/\bkit\b|estojo|\bcombo\b/.test(norm(i.desc)))return{...r,conf:'v',mot:r.mot+' Atenção: é um kit; se tiver produtos de alíquotas diferentes (ex.: xampu 18% + condicionador 25%), a alíquota depende da composição: conferir.'};const k=kwNcm(norm(i.desc),String(i.ncm||''));
  if(k&&!r.st){const nAlt=k.e.replace(/\D/g,'').padEnd(8,'0'),r2=regraBase({...i,ncm:nAlt,cest:''},dt),ef=i.p*(1-(i.red||0)/100);if(r2&&!r2.st&&Math.abs(ef-r2.aliq)<0.05)return{...r2,conf:'d',mot:r2.mot+' (Alíquota conferida pela descrição do produto; o NCM do cadastro, '+i.ncm+', está errado: '+k.t+')'}}
  return k?{...r,conf:'v',mot:r.mot+' Atenção: '+k.t+' O NCM da nota ('+i.ncm+') não bate com a descrição, e a regra acima foi tirada do NCM: conferir o NCM do cadastro antes de considerar esta diferença.'}:r}
 function regraBase(i,dt){const ncm=i.ncm,t=norm(i.desc),cm=cmedGet(i.ean),cad=(ETQ.has(codKey(i.cod))&&CAD_COD.get(ETQ.get(codKey(i.cod))))||CAD_EAN.get(eanKey(i.ean))||CAD.get(norm(i.desc));
@@ -431,11 +432,11 @@ function regraBase(i,dt){const ncm=i.ncm,t=norm(i.desc),cm=cmedGet(i.ean),cad=(E
  if(/^(40|41|50)$/.test(i.cst)){const r0=regraData({...i,cst:''},dt);if(r0&&!r0.st)return{...r0,conf:'v',mot:'A nota saiu isenta (CST '+i.cst+'). Sem isenção, seria: '+r0.mot+' Pode existir isenção específica (ex.: medicamentos para câncer, Convênio ICMS 162/94) que não foi conferida: confirmar com a contabilidade.'};return r0}
  const sp=spec(ncm,t);if(sp)return{aliq:sp.e,cheia:sp.e,mot:sp.t,src:sp.src,conf:sp.s};
  if(isMed&&/^300[2-4]/.test(ncm)||cm){let tipo=cm?(cm.t==='Genérico'?'Genérico':'Outro'):cad?(cad.g==='Genérico'?'Genérico':['Referência','Similar'].includes(cad.g)?'Outro':null):null;
-  const A=cm?a7cm(cm.s):{a:ativo7(t),excl:false},fonte=cm?'CMED: '+cm.t+' · '+cm.s:cad?'Classificação do cadastro: '+cad.g:'tipo não identificado';
+  const A=cm?a7cm(cm.s):{a:ativo7(t),excl:false},dup=!!cm&&!/;/.test(cm.s)&&/\d[\d,.]*\s*(mg|mcg|ui|g)?\s*[\/+]\s*\d/.test(t),fora=!!cm&&!/^300[1-6]/.test(ncm)&&!/\d\s?(mg|mcg|ui)\b|\b(cp|cps|caps|comp|com|drg|amp|xpe|xarope|sol|gts|gotas|inj|susp|crm|pom)\b/.test(t),fonte=cm?'CMED: '+cm.t+' · '+cm.s:cad?'Classificação do cadastro: '+cad.g:'tipo não identificado';
   let ch=tipo==='Genérico'?12:tipo==='Outro'?18:null,conf=cm?'d':'v';
   if(ch==null){if(i.p===12||i.p===18){ch=i.p;conf='v'}else{ch=18;conf='v'}}
-  if(A.a&&dt<=DT_FIM7)return{aliq:7,cheia:ch,mot:'Medicamento com carga de 7% ('+A.a+', Anexo II, art. 3º, XXIV). '+fonte+'.'+(cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento.':''),src:'b7',conf:cm?conf:'v'};
-  const nx=cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento; corrigir no cadastro.':'';
+  if(A.a&&dt<=DT_FIM7)return{aliq:7,cheia:ch,mot:'Medicamento com carga de 7% ('+A.a+', Anexo II, art. 3º, XXIV). '+fonte+'.'+(cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento.':'')+(dup?' Atenção: a descrição tem duas dosagens, mas a CMED lista um só princípio ativo; se houver outro ativo fora da lista (ex.: levocetirizina), não há o benefício. Conferir a composição.':''),src:'b7',conf:cm&&!dup&&!fora?conf:'v'};
+  const nx=cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento; corrigir no cadastro.'+(fora?' Pela descrição não dá para ter certeza de que o produto é medicamento (pode ser cosmético registrado): conferir a classificação.':''):'';if(fora)conf='v';
   return{aliq:ch,cheia:ch,mot:(ch===12?'Genérico paga 12%':'Medicamento não genérico paga 18%')+(tipo?'':' (tipo não identificado: conferir)')+'. '+fonte+'.'+nx,src:ch===12?'gen':'aliq',conf}}
  if(/^(3303|3304|3305|3306|3307)/.test(ncm)){const x=perExp(ncm,t);return{aliq:x.e,cheia:x.e,mot:x.t,src:'p25',conf:x.s==='v'||(ncm.startsWith('3304')&&!SOLAR.test(t)&&i.p===18)?'v':'d'}}
  if(sf)return{aliq:18,cheia:18,mot:'Produto que saiu da substituição tributária em '+sf.d+' ('+sf.a+'). Sem alíquota própria conferida: 18%.'+(sf.s==='stm'?' Insumos de saúde (seringas, agulhas, luvas, curativos) podem ter benefício próprio não conferido: confirmar com a contabilidade.':sf.s==='st68'?' Alimentos e outros produtos podem ter alíquota ou redução própria (ex.: cesta básica): confirmar a alíquota com a contabilidade.':''),src:'aliq',conf:sf.s==='stp'&&sf.how==='cest'?'d':'v'};
