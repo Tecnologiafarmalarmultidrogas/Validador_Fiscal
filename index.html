@@ -10,167 +10,125 @@
 <!-- Login e banco de dados -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
-/* Padrão visual "Corporate Glass" – Grupo Farmalar Multidrogas */
-:root{--radius:.75rem;--card-radius:.875rem;
- --background:oklch(.976 .006 264);--foreground:oklch(.261 .046 260);--card:oklch(1 0 0);
- --primary:oklch(.547 .199 259);--primary-foreground:oklch(1 0 0);--secondary:oklch(.96 .012 260);
- --muted:oklch(.962 .009 260);--muted-foreground:oklch(.58 .029 258);--accent:oklch(.962 .02 262);
- --destructive:oklch(.577 .215 27);--border:oklch(.927 .012 260);--input:oklch(.883 .014 260);
- --brand-navy:oklch(.292 .089 260);--sidebar:var(--brand-navy);--sidebar-foreground:oklch(.986 .004 260);
- --sidebar-accent:var(--primary);--sidebar-border:oklch(1 0 0 / .12);--sidebar-ring:oklch(.75 .12 251);
- --warning:oklch(.957 .045 85);--warning-foreground:oklch(.46 .105 67);--success:oklch(.961 .036 155);--success-foreground:oklch(.44 .11 155);
- --success-vivid:oklch(.72 .19 149);--warning-vivid:oklch(.75 .19 48);
- --primary-light:oklch(.64 .2 255);--sidebar-light:oklch(.47 .135 260);--workspace-glow:oklch(.32 .075 262);
- --ok:var(--success-foreground);--bad:var(--destructive);--warn:var(--warning-foreground);
- --glass-blur:16px;--glass-surface:color-mix(in oklab,var(--card) 58%,transparent);--glass-surface-strong:color-mix(in oklab,var(--card) 80%,transparent);
- --glass-highlight:color-mix(in oklab,oklch(1 0 0) 72%,transparent);
- --glass-sheen:linear-gradient(135deg,color-mix(in oklab,oklch(1 0 0) 62%,transparent) 0%,color-mix(in oklab,oklch(1 0 0) 16%,transparent) 38%,transparent 62%,color-mix(in oklab,var(--accent) 30%,transparent) 100%);
- --surface-shadow:0 10px 30px -9px color-mix(in oklab,var(--brand-navy) 34%,transparent),0 2px 5px color-mix(in oklab,var(--primary) 8%,transparent),inset 0 1px 0 var(--glass-highlight),inset 0 0 0 1px color-mix(in oklab,oklch(1 0 0) 55%,transparent);
- --floating-shadow:0 18px 60px -18px color-mix(in oklab,var(--brand-navy) 25%,transparent);
- --gradient-action:linear-gradient(135deg,var(--primary-light),var(--primary));
- --gradient-sidebar:linear-gradient(155deg,var(--brand-navy) 10%,var(--sidebar-light) 65%,var(--brand-navy));
- --gradient-workspace:radial-gradient(120% 60% at 90% -15%,color-mix(in oklab,var(--primary-light) 35%,transparent) 0%,transparent 55%),linear-gradient(170deg,var(--workspace-glow) 0%,oklch(.2 .06 262) 55%,oklch(.145 .04 262) 100%);
- --gradient-surface:linear-gradient(135deg,color-mix(in oklab,var(--card) 62%,transparent) 25%,color-mix(in oklab,var(--card) 40%,transparent));
- --action-shadow:0 4px 12px -3px color-mix(in oklab,var(--primary) 38%,transparent),inset 0 1px 0 color-mix(in oklab,var(--primary-foreground) 22%,transparent);
- --ts:0 1px 3px rgba(0,0,0,.4);--ts-lg:0 2px 6px rgba(0,0,0,.4)}
-@media (prefers-color-scheme:dark){:root{
- --background:oklch(.18 .026 260);--foreground:oklch(.955 .01 260);--card:oklch(.227 .029 260);
- --primary:oklch(.686 .167 256);--primary-foreground:oklch(.17 .034 260);--secondary:oklch(.278 .027 260);
- --muted:oklch(.271 .025 260);--muted-foreground:oklch(.73 .027 260);--accent:oklch(.29 .058 260);
- --destructive:oklch(.7 .18 25);--border:oklch(.355 .025 260);--input:oklch(.43 .029 260);
- --brand-navy:oklch(.195 .044 260);--sidebar-foreground:oklch(.97 .01 260);--sidebar-accent:oklch(.49 .15 259);
- --warning:oklch(.31 .057 78);--warning-foreground:oklch(.83 .1 78);--success:oklch(.3 .054 155);--success-foreground:oklch(.8 .11 155);
- --success-vivid:oklch(.76 .2 149);--warning-vivid:oklch(.78 .19 48);--primary-light:oklch(.73 .14 255);--sidebar-light:oklch(.35 .09 260);--workspace-glow:oklch(.25 .065 262);
- --surface-shadow:0 10px 30px -10px color-mix(in oklab,oklch(0 0 0) 55%,transparent),inset 0 1px 0 var(--glass-highlight),inset 0 0 0 1px color-mix(in oklab,oklch(1 0 0) 18%,transparent);
- --glass-surface:color-mix(in oklab,var(--card) 62%,transparent);--glass-surface-strong:color-mix(in oklab,var(--card) 82%,transparent);
- --glass-highlight:color-mix(in oklab,oklch(1 0 0) 17%,transparent);
- --glass-sheen:linear-gradient(135deg,color-mix(in oklab,oklch(1 0 0) 12%,transparent) 0%,transparent 46%,color-mix(in oklab,var(--primary) 20%,transparent) 100%)}}
+/* Visual institucional sóbrio – Grupo Farmalar Multidrogas (claro, cores sólidas, sem vidro nem neon) */
+:root{color-scheme:light;--radius:.5rem;--card-radius:.625rem;
+ --background:#f4f6f9;--foreground:#1f2937;--card:#ffffff;--secondary:#f3f6f9;--muted:#f3f6f9;--muted-foreground:#5a6b80;--accent:#eef3f9;
+ --primary:#1a5494;--primary-hover:#154677;--primary-foreground:#ffffff;--destructive:#b91c1c;--border:#e1e7ef;--input:#d5dde8;
+ --sidebar:#1a5494;--sidebar-foreground:#ffffff;--sidebar-accent:#0f3f73;--sidebar-border:rgba(255,255,255,.14);--sidebar-ring:#91cdd8;--brand-support:#91cdd8;
+ --ok:#15803d;--bad:#b91c1c;--warn:#b45309;--success:#ecfdf3;--success-foreground:#15803d;
+ --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:"Instrument Sans",system-ui,sans-serif;font-size:.875rem;letter-spacing:0;color:var(--foreground);background:var(--background)}
 h1,h2,h3,h4,p,label,button,input,textarea,select{letter-spacing:0}
 .hide{display:none!important}
-/* ---------- Login (seção 9.10) ---------- */
-/* O formulário do login fica sempre branco, mesmo com o Windows no modo escuro */
-#login{color-scheme:light;--background:oklch(.976 .006 264);--foreground:oklch(.261 .046 260);--card:oklch(1 0 0);--primary:oklch(.547 .199 259);--muted-foreground:oklch(.58 .029 258);--destructive:oklch(.577 .215 27);--border:oklch(.927 .012 260);--input:oklch(.883 .014 260);--success:oklch(.961 .036 155);--success-foreground:oklch(.44 .11 155);--brand-navy:oklch(.292 .089 260);--sidebar-light:oklch(.47 .135 260);--primary-light:oklch(.64 .2 255);--gradient-action:linear-gradient(135deg,oklch(.64 .2 255),oklch(.547 .199 259));--gradient-sidebar:linear-gradient(155deg,oklch(.292 .089 260) 10%,oklch(.47 .135 260) 65%,oklch(.292 .089 260));--action-shadow:0 4px 12px -3px color-mix(in oklab,oklch(.547 .199 259) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.22);color:var(--foreground)}
+/* ---------- Login ---------- */
 #login{display:grid;min-height:100vh;background:var(--card)}
 @media(min-width:1024px){#login{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
-.auth-brand{display:none;position:relative;isolation:isolate;overflow:hidden;flex-direction:column;padding:2.5rem 3rem;background-image:var(--gradient-sidebar);color:var(--sidebar-foreground)}
+.auth-brand{display:none;position:relative;isolation:isolate;overflow:hidden;flex-direction:column;padding:2.5rem 3rem;background:var(--sidebar);color:var(--sidebar-foreground)}
 @media(min-width:1024px){.auth-brand{display:flex}}
-.auth-brand::after{content:"";position:absolute;z-index:-1;width:26rem;height:26rem;border:1px solid var(--sidebar-border);transform:rotate(35deg);right:-18rem;bottom:12%;pointer-events:none}
 .auth-brand .mid{margin:auto 0}
-.auth-brand .eyebrow{font-size:.75rem;font-weight:500;color:color-mix(in oklab,var(--sidebar-foreground) 65%,transparent);text-shadow:var(--ts);margin:0 0 .75rem}
-.auth-brand h1{margin:0;font-size:3rem;line-height:1;font-weight:600;text-shadow:var(--ts-lg)}
-.auth-brand h1 small{display:block;font-size:1.875rem;font-weight:500;margin-top:.5rem}
-.auth-brand .lead{font-size:1.125rem;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);text-shadow:var(--ts);margin:1.25rem 0 0}
-.values{margin-top:2.25rem;display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:32rem}
-.values div{display:flex;height:3.5rem;align-items:center;justify-content:center;border-radius:calc(var(--radius) - 2px);border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);backdrop-filter:blur(4px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.auth-brand .foot{font-size:.75rem;color:color-mix(in oklab,var(--sidebar-foreground) 65%,transparent);text-shadow:var(--ts)}
+.auth-brand .eyebrow{font-size:.75rem;font-weight:500;color:rgba(255,255,255,.7);margin:0 0 .75rem;letter-spacing:.06em}
+.auth-brand h1{margin:0;font-size:2.75rem;line-height:1.05;font-weight:600}
+.auth-brand h1 small{display:block;font-size:1.75rem;font-weight:500;margin-top:.375rem;color:rgba(255,255,255,.85)}
+.auth-brand .lead{font-size:1.0625rem;color:rgba(255,255,255,.8);margin:1.25rem 0 0;max-width:32rem}
+.values{margin-top:2.25rem;display:grid;grid-template-columns:1fr 1fr;gap:.625rem;max-width:30rem}
+.values div{display:flex;height:3rem;align-items:center;justify-content:center;border-radius:var(--radius);border:1px solid rgba(255,255,255,.22);font-weight:500;font-size:.875rem;color:rgba(255,255,255,.92)}
+.auth-brand .foot{font-size:.75rem;color:rgba(255,255,255,.65)}
 .brandmark{display:flex;align-items:center;gap:.75rem}
-.brandmark .seal{display:flex;width:3.5rem;height:3.5rem;align-items:center;justify-content:center;border-radius:var(--radius);background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff}
-.brandmark .seal svg{width:1.75rem;height:1.75rem}
-.brandmark .logo{width:3.5rem;height:3.5rem;object-fit:contain;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-.brandmark b{font-size:1.25rem;font-weight:600;line-height:1.75rem;display:block}
-.brandmark span{font-size:.75rem;font-weight:500;opacity:.7}
+.brandmark .logo{width:3rem;height:3rem;object-fit:contain;flex:none}
+.brandmark b{font-size:1.125rem;font-weight:600;line-height:1.5rem;display:block}
+.brandmark span{font-size:.75rem;font-weight:500;opacity:.75}
 .auth-form{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:2.5rem 1.25rem;background:var(--card)}
-.auth-form form{width:100%;max-width:400px}
+.auth-form form{width:100%;max-width:380px}
 .auth-form .mob{display:flex;margin-bottom:1.5rem;color:var(--primary)}
 @media(min-width:1024px){.auth-form .mob{display:none}}
-.auth-form .eyebrow{display:none;font-size:.75rem;font-weight:600;color:var(--primary);margin:0 0 .5rem}
+.auth-form .eyebrow{display:none;font-size:.75rem;font-weight:600;color:var(--primary);margin:0 0 .5rem;letter-spacing:.06em}
 @media(min-width:1024px){.auth-form .eyebrow{display:block}}
-.auth-form h2{font-size:1.875rem;font-weight:600;margin:0 0 .5rem}
+.auth-form h2{font-size:1.75rem;font-weight:600;margin:0 0 .5rem;color:var(--foreground)}
 .auth-form .lead{color:var(--muted-foreground);margin:0 0 1.75rem}
 .field{margin-bottom:1.25rem}.field label{margin-bottom:.5rem}
-.err{border:1px solid color-mix(in oklab,var(--destructive) 40%,transparent);background:color-mix(in oklab,var(--destructive) 10%,transparent);color:var(--destructive);border-radius:calc(var(--radius) - 2px);padding:.75rem 1rem;margin-bottom:1.25rem}
-.okbox{border:1px solid color-mix(in oklab,var(--success-foreground) 35%,transparent);background:var(--success);color:var(--success-foreground);border-radius:calc(var(--radius) - 2px);padding:.75rem 1rem;margin-bottom:1.25rem}
+.err{border:1px solid #fecaca;background:#fef2f2;color:var(--bad);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1.25rem}
+.okbox{border:1px solid #bbf7d0;background:var(--success);color:var(--success-foreground);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1.25rem}
 .btn-go{display:flex!important;width:100%;height:2.75rem!important;justify-content:space-between;align-items:center}
 .auth-form .foot{margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--border);text-align:center;font-size:.75rem;color:var(--muted-foreground);display:flex;gap:.5rem;justify-content:center;align-items:center}
 .linkbtn{background:none;border:0;padding:0;color:var(--muted-foreground);font:inherit;font-size:.75rem;cursor:pointer;display:block;margin:1rem auto 0}
 .linkbtn:hover{color:var(--primary);text-decoration:underline}
-/* ---------- Shell ---------- */
-#app{display:flex;min-height:100vh;position:relative;isolation:isolate;background-color:var(--background);background-image:var(--gradient-workspace);background-repeat:no-repeat;background-attachment:fixed;background-size:100% 100%}
-aside.sb{position:fixed;inset:0 auto 0 0;width:18rem;height:100vh;z-index:20;display:flex;flex-direction:column;overflow:hidden;overflow:clip;background-image:var(--gradient-sidebar);color:var(--sidebar-foreground);transition:width .2s linear}
-aside.sb::before{content:"";position:absolute;inset:55% -30% -10%;background-image:linear-gradient(150deg,transparent 20%,color-mix(in oklab,var(--primary-light) 12%,transparent) 50%,transparent 85%);pointer-events:none}
-.sb-head{padding:1.5rem 1.25rem;position:relative}
-.sb-head .tag2{font-size:11px;color:color-mix(in oklab,var(--sidebar-foreground) 60%,transparent);margin-top:.75rem}
-.sb-content{flex:1;min-height:0;overflow:auto;padding:1rem .75rem;display:flex;flex-direction:column;gap:.75rem;position:relative}
-.sb-content::-webkit-scrollbar{width:6px}.sb-content::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--sidebar-foreground) 35%,transparent);border-radius:9px}
-.grp-label{color:color-mix(in oklab,var(--sidebar-foreground) 55%,transparent);font-size:10px;font-weight:500;text-transform:uppercase;padding:0 .75rem;margin-bottom:.375rem}
-nav.menu{display:flex;flex-direction:column;gap:6px}
-nav.menu button{display:flex;align-items:center;gap:.5rem;height:2.5rem;padding:.5rem .75rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);font:inherit;font-size:.875rem;text-align:left;cursor:pointer;white-space:nowrap}
+/* ---------- Estrutura ---------- */
+#app{display:flex;min-height:100vh;background:var(--background)}
+aside.sb{position:fixed;inset:0 auto 0 0;width:17rem;height:100vh;z-index:20;display:flex;flex-direction:column;overflow:hidden;overflow:clip;background:var(--sidebar);color:var(--sidebar-foreground);transition:width .2s linear}
+.sb-head{padding:1.5rem 1.25rem 1rem}
+.sb-head .tag2{font-size:11px;color:rgba(255,255,255,.6);margin-top:.75rem}
+.sb-content{flex:1;min-height:0;overflow:auto;padding:.75rem;display:flex;flex-direction:column;gap:.75rem}
+.sb-content::-webkit-scrollbar{width:6px}.sb-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:9px}
+.grp-label{color:rgba(255,255,255,.55);font-size:10px;font-weight:500;text-transform:uppercase;padding:0 .75rem;margin-bottom:.375rem;letter-spacing:.04em}
+nav.menu{display:flex;flex-direction:column;gap:4px}
+nav.menu button{display:flex;align-items:center;gap:.625rem;height:2.5rem;padding:.5rem .75rem;border:0;border-radius:var(--radius);background:transparent;color:rgba(255,255,255,.82);font:inherit;font-size:.875rem;text-align:left;cursor:pointer;white-space:nowrap}
 nav.menu button svg{width:1rem;height:1rem;flex:none}
-nav.menu button:hover{background:color-mix(in oklab,var(--sidebar-accent) 70%,transparent);color:#fff}
-nav.menu button.on{background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff;font-weight:500}
-nav.menu button:focus-visible{outline:2px solid var(--sidebar-ring);outline-offset:1px}
-.sb-foot{padding:1rem;position:relative}
+nav.menu button:hover{background:rgba(255,255,255,.08);color:#fff}
+nav.menu button.on{background:var(--sidebar-accent);color:#fff;font-weight:500;box-shadow:inset 3px 0 0 var(--brand-support)}
+nav.menu button:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--sidebar-ring)}
+.sb-foot{padding:1rem;border-top:1px solid var(--sidebar-border)}
 .user{display:flex;gap:.75rem;align-items:center;margin-bottom:.5rem;min-width:0}
-.avatar{width:2.25rem;height:2.25rem;flex:none;border-radius:99px;border:1px solid var(--sidebar-border);background:color-mix(in oklab,var(--sidebar-accent) 30%,transparent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600}
+.avatar{width:2.25rem;height:2.25rem;flex:none;border-radius:99px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600}
 .user b{display:block;font-size:.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.user small{display:block;font-size:11px;color:color-mix(in oklab,var(--sidebar-foreground) 60%,transparent);margin-top:.125rem}
-.sair{display:flex;width:100%;align-items:center;gap:.5rem;height:2.25rem;padding:0 .75rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);font:inherit;cursor:pointer}
-.sair:hover{background:color-mix(in oklab,var(--sidebar-accent) 30%,transparent);color:#fff}.sair svg{width:1rem;height:1rem}
-.mainwrap{flex:1;min-width:0;margin-left:18rem;transition:margin .2s linear;display:flex;flex-direction:column}
-body.mini aside.sb{width:3rem}body.mini .mainwrap{margin-left:3rem}
+.user small{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-top:.125rem}
+.sair{display:flex;width:100%;align-items:center;gap:.5rem;height:2.25rem;padding:0 .75rem;border:0;border-radius:var(--radius);background:transparent;color:rgba(255,255,255,.82);font:inherit;cursor:pointer}
+.sair:hover{background:rgba(255,255,255,.08);color:#fff}.sair svg{width:1rem;height:1rem}
+.mainwrap{flex:1;min-width:0;margin-left:17rem;transition:margin .2s linear;display:flex;flex-direction:column}
+body.mini aside.sb{width:3.25rem}body.mini .mainwrap{margin-left:3.25rem}
 body.mini .sb-head{padding:1rem .5rem}body.mini .sb-head .brandmark>div,body.mini .sb-head .tag2,body.mini .grp-label,body.mini nav.menu button span,body.mini .user>div,body.mini .sair span{display:none}
-body.mini .sb-head .seal{width:2rem;height:2rem}body.mini .sb-head .logo{width:2rem;height:2rem}body.mini .sb-head .seal svg{width:1rem;height:1rem}
-body.mini .sb-content{padding:1rem .5rem}body.mini nav.menu button{width:2rem;height:2rem;padding:.5rem;justify-content:center}body.mini .sb-foot{padding:.5rem}body.mini .sair{width:2rem;padding:.5rem;justify-content:center}body.mini .avatar{width:2rem;height:2rem}
-header.top{display:grid;min-height:2.75rem;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:0 2rem;color:var(--sidebar-foreground);text-shadow:var(--ts)}
-.iconbtn{display:inline-flex;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:transparent;color:inherit;cursor:pointer}
-.iconbtn:hover{background:rgba(255,255,255,.1)}.iconbtn svg{width:1.125rem;height:1.125rem;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-.dbst{font-size:.75rem;color:color-mix(in oklab,var(--sidebar-foreground) 75%,transparent)}
-#app main{min-width:0;flex:1;padding:.75rem 2rem 2rem}
+body.mini .sb-head .logo{width:2.25rem;height:2.25rem}
+body.mini .sb-content{padding:.75rem .5rem}body.mini nav.menu button{width:2.25rem;height:2.25rem;padding:.5rem;justify-content:center}body.mini .sb-foot{padding:.5rem}body.mini .sair{width:2.25rem;padding:.5rem;justify-content:center}body.mini .avatar{width:2.25rem;height:2.25rem}
+header.top{display:grid;min-height:3.25rem;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:0 2rem;background:var(--card);border-bottom:1px solid var(--border);color:var(--foreground)}
+.iconbtn{display:inline-flex;width:2.25rem;height:2.25rem;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:transparent;color:var(--muted-foreground);cursor:pointer}
+.iconbtn:hover{background:var(--accent);color:var(--foreground)}.iconbtn svg{width:1.125rem;height:1.125rem}
+#app main{min-width:0;flex:1;padding:1.5rem 2rem 2rem}
 #app main>section{margin-inline:auto;width:100%;max-width:96rem}
-@media(max-width:768px){aside.sb{transform:translateX(-100%);transition:transform .2s}body.open aside.sb{transform:none}.mainwrap{margin-left:0!important}#app main{padding:.25rem 1rem 1rem}header.top{padding:0 1rem}body.mini aside.sb{width:18rem}}
-/* Cabeçalho de página (9.1) */
-.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem 1rem;padding-bottom:1.25rem}
-.ph>div{display:flex;min-width:0;align-items:center;gap:1rem}
-.ph .ico{display:none;width:3rem;height:3rem;flex:none;align-items:center;justify-content:center;border-radius:var(--radius);background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff;border:1px solid color-mix(in oklab,var(--primary) 10%,transparent)}
-@media(min-width:640px){.ph .ico{display:flex}}.ph .ico svg{width:1.5rem;height:1.5rem}
-.ph .co{display:inline-block;margin:0 0 .375rem;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:.125rem .625rem;font-size:.75rem;font-weight:800;letter-spacing:.12em;color:var(--primary-light);text-shadow:var(--ts)}
-.ph h2{margin:0;font-size:1.5rem;line-height:2rem;font-weight:600;color:var(--sidebar-foreground);text-shadow:var(--ts-lg);overflow-wrap:anywhere}
-.ph p.sub{margin:.375rem 0 0;font-size:.875rem;line-height:1.5rem;color:color-mix(in oklab,var(--sidebar-foreground) 70%,transparent);text-shadow:var(--ts)}
+@media(max-width:768px){aside.sb{transform:translateX(-100%);transition:transform .2s}body.open aside.sb{transform:none}.mainwrap{margin-left:0!important}#app main{padding:1rem}header.top{padding:0 1rem}body.mini aside.sb{width:17rem}}
+/* Cabeçalho de página */
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1.25rem}
+.ph>div{display:flex;min-width:0;align-items:center;gap:.875rem}
+.ph .ico{display:none;width:2.75rem;height:2.75rem;flex:none;align-items:center;justify-content:center;border-radius:var(--radius);background:var(--accent);color:var(--primary)}
+@media(min-width:640px){.ph .ico{display:flex}}.ph .ico svg{width:1.375rem;height:1.375rem}
+.ph .co{display:block;margin:0 0 .25rem;font-size:.6875rem;font-weight:600;letter-spacing:.08em;color:var(--muted-foreground)}
+.ph h2{margin:0;font-size:1.5rem;line-height:2rem;font-weight:600;color:var(--foreground);overflow-wrap:anywhere}
+.ph p.sub{margin:.25rem 0 0;font-size:.875rem;line-height:1.375rem;color:var(--muted-foreground);max-width:62rem}
 @media(max-width:767px){.ph h2{font-size:1.375rem;line-height:1.75rem}}
-/* Vidro fosco (seção 5) */
-.card,.stat,.corporate-dialog{background-color:var(--glass-surface);background-image:var(--glass-sheen);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);backdrop-filter:blur(var(--glass-blur)) saturate(140%);border-radius:var(--card-radius);box-shadow:var(--surface-shadow)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.stat{background-color:var(--card)}}
-@media (prefers-reduced-transparency:reduce){.card,.stat{background-color:var(--card);backdrop-filter:none}}
+/* Cartões */
+.card,.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--card-radius);box-shadow:var(--shadow)}
 .card{padding:1.5rem;margin-bottom:1rem;color:var(--foreground)}
-.card,.stat{--muted-foreground:oklch(.46 .035 258)}
-@media (prefers-color-scheme:dark){.card,.stat{--muted-foreground:oklch(.78 .027 260)}}
 .card h3,.card>b:first-child{display:block;font-size:1.0625rem;line-height:1.5rem;font-weight:600;margin:0 0 .25rem}
-.block{background:color-mix(in oklab,var(--accent) 45%,transparent);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-top:1rem}
+.block{background:var(--secondary);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-top:1rem}
 label{display:block;font-size:.8125rem;font-weight:500;margin-bottom:.25rem}
-input,select{height:2.5rem;width:100%;background:var(--card);color:var(--foreground);border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);padding:0 .75rem;font:inherit}
+input,select{height:2.5rem;width:100%;background:var(--card);color:var(--foreground);border:1px solid var(--input);border-radius:var(--radius);padding:0 .75rem;font:inherit}
 input[type=file]{padding:.45rem .5rem;height:auto}
-input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 22%,transparent)}
+input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,84,148,.15)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
 button.b{display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;border-radius:var(--radius);padding:0 1rem;font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--input);background:var(--card);color:var(--foreground)}
-button.b:hover{border-color:color-mix(in oklab,var(--primary) 30%,transparent);background:var(--accent)}
-button.b.p{background-color:var(--primary);background-image:var(--gradient-action);box-shadow:var(--action-shadow);border-color:transparent;color:#fff}
-button.b.p:hover{filter:brightness(1.06)}button.b:disabled{opacity:.6;cursor:wait}
-button.b.danger{color:var(--destructive)}button.b svg{width:1rem;height:1rem}
+button.b:hover{background:var(--accent);border-color:#c3cfdd}
+button.b.p{background:var(--primary);border-color:var(--primary);color:#fff}
+button.b.p:hover{background:var(--primary-hover);border-color:var(--primary-hover)}button.b:disabled{opacity:.6;cursor:wait}
+button.b.danger{color:var(--bad)}button.b svg{width:1rem;height:1rem}
 .row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-bottom:1rem}
-.stat{position:relative;overflow:hidden;padding:1rem 1.125rem 1.125rem;color:var(--foreground)}
-.stat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--metric,var(--muted-foreground));opacity:.85}
-.stat b{font-size:1.625rem;font-weight:600;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--muted-foreground);font-size:.75rem}
-.stat.g{--metric:var(--success-vivid)}.stat.g b{color:var(--ok)}.stat.r{--metric:var(--destructive)}.stat.r b{color:var(--bad)}.stat.w{--metric:var(--warning-vivid)}.stat.w b{color:var(--warn)}
+.stat{padding:1rem 1.125rem;color:var(--foreground);border-top:3px solid var(--border)}
+.stat b{font-size:1.5rem;font-weight:600;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--muted-foreground);font-size:.75rem}
+.stat.g{border-top-color:var(--ok)}.stat.g b{color:var(--ok)}.stat.r{border-top-color:var(--bad)}.stat.r b{color:var(--bad)}.stat.w{border-top-color:var(--warn)}.stat.w b{color:var(--warn)}
 .wrap{overflow-x:auto}.wrap.card{padding:0;overflow:auto}
 table{border-collapse:collapse;width:100%;min-width:900px}
 th,td{text-align:left;padding:.625rem .75rem;border-bottom:1px solid var(--border);vertical-align:top;font-size:.8125rem}
-th{font-size:.75rem;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklab,var(--accent) 55%,var(--card));position:sticky;top:0}
+th{font-size:.75rem;font-weight:600;color:var(--muted-foreground);background:var(--secondary);position:sticky;top:0}
 table:has(#tb){min-width:1500px}table:has(#xpr),table:has(#salib){min-width:1200px}
-tbody tr:nth-child(even){background:color-mix(in oklab,var(--accent) 30%,transparent)}
-.tag{display:inline-block;padding:.125rem .5rem;border-radius:99px;font-size:.6875rem;font-weight:600;color:#fff;box-shadow:0 3px 10px -5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
-.tag.d{background-image:linear-gradient(135deg,color-mix(in oklab,var(--destructive) 70%,white),var(--destructive))}
-.tag.v{background-image:linear-gradient(135deg,color-mix(in oklab,var(--warning-vivid) 70%,white),var(--warning-vivid))}
-.tag.o{background-image:linear-gradient(135deg,color-mix(in oklab,var(--success-vivid) 70%,white),var(--success-vivid))}
-.tag.n,.tag.a{background-image:linear-gradient(135deg,color-mix(in oklab,var(--muted-foreground) 55%,var(--card)),var(--muted-foreground));color:var(--card)}
+tbody tr:hover{background:#f8fafc}
+.tag{display:inline-block;padding:.125rem .5rem;border-radius:99px;font-size:.6875rem;font-weight:600}
+.tag.d{background:#fef2f2;color:var(--bad);border:1px solid #fecaca}.tag.v{background:#fffbeb;color:var(--warn);border:1px solid #fde68a}
+.tag.o{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0}.tag.n,.tag.a{background:var(--secondary);color:var(--muted-foreground);border:1px solid var(--border)}
 .card a,td a{color:var(--primary)}
 .muted{color:var(--muted-foreground)}.empty{text-align:center;padding:2.5rem;color:var(--muted-foreground)}
-.pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.75rem;padding:.125rem .625rem;border-radius:99px;border:1px solid rgba(255,255,255,.3)}
-.pill i{width:.5rem;height:.5rem;border-radius:99px;background:var(--success-vivid);display:inline-block}.pill.off i{background:var(--warning-vivid)}
-.prog{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin-top:.5rem}.prog i{display:block;height:100%;width:0;background-image:var(--gradient-action);transition:width .2s}
-.loading{display:flex;min-height:100vh;align-items:center;justify-content:center;background-image:var(--gradient-workspace);background-color:var(--background);color:var(--sidebar-foreground);text-shadow:var(--ts)}
+.pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.75rem;color:var(--muted-foreground)}
+.pill i{width:.5rem;height:.5rem;border-radius:99px;background:var(--ok);display:inline-block}.pill.off i{background:var(--warn)}
+.prog{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin-top:.5rem}.prog i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+.loading{display:flex;min-height:100vh;align-items:center;justify-content:center;background:var(--background);color:var(--muted-foreground)}
 </style></head><body>
 <div id="boot" class="loading">Carregando…</div>
 <main id="login" class="hide">
@@ -225,7 +183,7 @@ tbody tr:nth-child(even){background:color-mix(in oklab,var(--accent) 30%,transpa
 <div class="stats" id="xstats"></div>
 <div class="wrap card" style="padding:0"><table><thead><tr><th>Loja</th><th>Mês</th><th>Notas</th><th>Vendas</th><th>ICMS cobrado</th><th>ICMS devido</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th><th>PIS/COFINS a mais</th></tr></thead><tbody id="xlj"></tbody></table></div>
 <div class="wrap card" style="padding:0"><table style="min-width:700px"><thead><tr><th>De onde vêm as diferenças (motivo)</th><th>Linhas</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th></tr></thead><tbody id="xmot"></tbody></table></div>
-<p id="xpn" style="color:var(--sidebar-foreground);text-shadow:var(--ts);opacity:.85"></p><div class="wrap card" style="padding:0"><table><thead><tr><th>Loja · mês</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei na data</th><th>Vendido</th><th>Diferença (cobrado − devido)</th><th>Motivo</th></tr></thead><tbody id="xpr"></tbody></table></div></div></section>
+<p id="xpn" class="muted"></p><div class="wrap card" style="padding:0"><table><thead><tr><th>Loja · mês</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei na data</th><th>Vendido</th><th>Diferença (cobrado − devido)</th><th>Motivo</th></tr></thead><tbody id="xpr"></tbody></table></div></div></section>
 <section id="est" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Estimativa de impostos</h2><p class="sub">ICMS estimado sobre as vendas, pelo cadastro do Alpha7 e pela regra oficial, com a redução e o crédito das compras. É uma estimativa: a apuração oficial é do contador.</p></div></div></header>
 <div class="card"><p style="margin:0 0 12px">Cadastro carregado: <b id="cadn">0</b> produtos <span class="muted">(importe e clique em “Validar produtos” em cada planilha do cadastro antes de calcular)</span></p>
 <div class="grid"><div><label>Relatório de vendas (.xls)</label><input type="file" id="fv" accept=".xls,.xlsx,.csv"></div><div><label>Relatório de compras (.xls)</label><input type="file" id="fc" accept=".xls,.xlsx,.csv"></div><div><label>Período das compras (se não vier no arquivo)</label><input id="pc" placeholder="05/10/2026 a 10/10/2026"></div></div>
@@ -235,7 +193,7 @@ tbody tr:nth-child(even){background:color-mix(in oklab,var(--accent) 30%,transpa
 
 <section id="sal" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Resultados salvos</h2><p class="sub">Resultados das vendas guardados no banco, por loja e mês. Reprocessar os XMLs de um mês substitui o resultado anterior desse mês.</p></div></div></header>
 <div class="wrap card"><table><thead><tr><th>Loja</th><th>Mês</th><th>Notas</th><th>Vendas</th><th>ICMS cobrado</th><th>ICMS devido</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th><th>Gerado em</th><th></th></tr></thead><tbody id="saltb"><tr><td colspan="11" class="empty">Carregando…</td></tr></tbody></table></div>
-<div id="salit" class="hide"><div class="row" style="margin:0 0 1rem"><b id="salt" style="color:var(--sidebar-foreground);text-shadow:var(--ts);font-size:1.0625rem;font-weight:600"></b><button class="b p" id="salexp">Exportar (.xlsx)</button></div>
+<div id="salit" class="hide"><div class="row" style="margin:0 0 1rem"><b id="salt" style="font-size:1.0625rem;font-weight:600"></b><button class="b p" id="salexp">Exportar (.xlsx)</button></div>
 <div class="wrap card"><table><thead><tr><th>Situação</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei</th><th>Vendido</th><th>Diferença</th><th>Motivo</th></tr></thead><tbody id="salib"></tbody></table></div></div></section>
 <section id="usu" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Usuários</h2><p class="sub">Quem pode entrar no validador. Para cadastrar alguém novo: no Supabase, Authentication → Users → Add user (marcar “Auto Confirm User”); a pessoa aparece aqui e você define se é administrador ou se fica bloqueada.</p></div></div></header>
 <div class="wrap card"><table style="min-width:640px"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Acesso</th><th>Desde</th></tr></thead><tbody id="usutb"></tbody></table></div></section>
