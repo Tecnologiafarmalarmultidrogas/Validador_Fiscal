@@ -686,13 +686,29 @@ function buildBar(){BAR=new Map();ETQ=new Map();let nb=0;BARDB.forEach(r=>{const
 function barMsg(nb){const ok=[...BAR.values()].filter(o=>o.eans.some(x=>cmedGet(x))).length;return fmtN(BAR.size)+' produtos, '+fmtN(nb)+' códigos de barras, '+fmtN(ETQ.size)+' etiquetas ('+fmtN(ok)+' produtos encontrados na CMED)'}
 function dbInfo(){$('#dbinfo').innerHTML='Salvos no banco: <b>'+fmtN(PROD.size)+'</b> produtos e <b>'+fmtN(BARDB.size)+'</b> códigos de barras/etiquetas. '+(PROD.size?'Ao entrar, o validador já carrega e valida esse cadastro. Para atualizar, importe as planilhas de novo: só o que mudou é gravado.':'Importe as duas planilhas do Alpha7 abaixo para gravar o cadastro.');
  $('#dbpt').textContent='Banco conectado · '+fmtN(PROD.size)+' produtos'}
-async function carregarBanco(){dbProg(0,'Carregando o cadastro salvo…');
- const bars=await fetchAll('codigos_barras','id,codigo_produto,etiqueta,barra,descricao,status','id',f=>dbProg(f*.6,'Carregando códigos de barras… '+Math.round(f*100)+'%'));
- BARDB=new Map(bars.map(r=>[r.id,r]));const nb=buildBar();if(BARDB.size)$('#barmsg').innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras do banco:</b> '+barMsg(nb)+'.';
- const ps=await fetchAll('produtos','codigo,descricao,ncm,cest,classificacao,perfil_icms,perfil_pis,lista_pis,registro_ms,totalizador,revisao_fiscal,principio_ativo,status,dados','codigo',f=>dbProg(.6+f*.4,'Carregando produtos… '+Math.round(f*100)+'%'));
- PROD=new Map(ps.map(r=>[r.codigo,r]));dbProg(null);dbInfo();
- if(PROD.size){ROWS=dbRows();showMap();$('#info').textContent=fmtN(ROWS.length)+' produtos do banco';await new Promise(r=>setTimeout(r,30));goRun(false)}
+// Cópia do cadastro no navegador (IndexedDB): ao abrir, o banco manda só o que mudou desde a última vez. Só dados de produtos, nada de clientes; apagada ao clicar em Sair.
+const IDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('validador-fiscal',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
+ async set(k,v){try{const d=await this.open();await new Promise(res=>{const x=d.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=res;x.onerror=res;x.onabort=res})}catch(e){}},
+ del(){return new Promise(res=>{try{const r=indexedDB.deleteDatabase('validador-fiscal');r.onsuccess=r.onerror=r.onblocked=()=>res()}catch(e){res()}})}};
+async function carregarBanco(){const c=await IDB.get('cadastro:'+SB_URL),tem=!!(c&&c.agora);dbProg(.1,tem?'Atualizando o cadastro salvo…':'Baixando o cadastro do banco (só na primeira vez neste computador)…');
+ const r=await sb.rpc('baixar_cadastro',{p_desde:tem?new Date(new Date(c.agora).getTime()-5*60000).toISOString():null});
+ if(r.error){if(/baixar_cadastro|function|schema cache/i.test(r.error.message))return carregarBancoPaginas();throw r.error}
+ dbProg(.7,'Montando o cadastro…');const mb=new Map(tem?c.barras.map(x=>[x[0],x]):[]),mp=new Map(tem?c.produtos.map(x=>[x[0],x]):[]);r.data.barras.forEach(x=>mb.set(x[0],x));r.data.produtos.forEach(x=>mp.set(x[0],x));
+ const novo={agora:r.data.agora,barras:[...mb.values()],produtos:[...mp.values()]};IDB.set('cadastro:'+SB_URL,novo);
+ BARDB=new Map(novo.barras.map(x=>[x[0],{id:x[0],codigo_produto:x[1],etiqueta:x[2],barra:x[3],descricao:x[4],status:x[5]}]));
+ PROD=new Map(novo.produtos.map(x=>[x[0],{codigo:x[0],descricao:x[1],ncm:x[2],cest:x[3],classificacao:x[4],perfil_icms:x[5],perfil_pis:x[6],lista_pis:x[7],registro_ms:x[8],totalizador:x[9],revisao_fiscal:x[10],principio_ativo:x[11],status:x[12],dados:x[13]||{}}]));
+ return montarCadastro()}
+async function montarCadastro(){const nb=buildBar();if(BARDB.size)$('#barmsg').innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras do banco:</b> '+barMsg(nb)+'.';
+ dbProg(.9,'Validando o cadastro…');await new Promise(r=>setTimeout(r,30));dbProg(null);dbInfo();
+ if(PROD.size){ROWS=dbRows();showMap();$('#info').textContent=fmtN(ROWS.length)+' produtos do banco';goRun(false)}
  carregarHist()}
+// Forma antiga (página por página), usada só se o banco ainda não tiver a função baixar_cadastro (0002_carregamento_rapido.sql)
+async function carregarBancoPaginas(){dbProg(0,'Carregando o cadastro salvo…');
+ const bars=await fetchAll('codigos_barras','id,codigo_produto,etiqueta,barra,descricao,status','id',f=>dbProg(f*.6,'Carregando códigos de barras… '+Math.round(f*100)+'%'));
+ BARDB=new Map(bars.map(r=>[r.id,r]));
+ const ps=await fetchAll('produtos','codigo,descricao,ncm,cest,classificacao,perfil_icms,perfil_pis,lista_pis,registro_ms,totalizador,revisao_fiscal,principio_ativo,status,dados','codigo',f=>dbProg(.6+f*.4,'Carregando produtos… '+Math.round(f*100)+'%'));
+ PROD=new Map(ps.map(r=>[r.codigo,r]));return montarCadastro()}
 async function carregarHist(){const r=await sb.from('produtos_historico').select('codigo,campo,valor_antigo,valor_novo,alterado_em').order('id',{ascending:false}).range(0,199);if(r.error||!r.data.length){$('#dbhist').classList.add('hide');return}
  const NM={descricao:'Descrição',ncm:'NCM',cest:'CEST',classificacao:'Classificação',perfil_icms:'Perfil ICMS',perfil_pis:'Perfil PIS',lista_pis:'Lista PIS/COFINS',registro_ms:'Registro M.S.',totalizador:'Totalizador',revisao_fiscal:'Revisão fiscal',principio_ativo:'Princípio ativo',status:'Status'};
  $('#dbhist').classList.remove('hide');$('#dbhtb').innerHTML=r.data.map(h=>{const p=PROD.get(h.codigo);return`<tr><td class="muted">${fmtDT(h.alterado_em)}</td><td>${esc(h.codigo)}${p?' · '+esc(p.descricao):''}</td><td>${esc(NM[h.campo]||h.campo)}</td><td>${esc(h.valor_antigo||'—')}</td><td><b>${esc(h.valor_novo||'—')}</b></td></tr>`}).join('')}
@@ -750,7 +766,7 @@ $('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').classList.add('hide
  if(r.error){$('#lerr').textContent=/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':'Não consegui entrar: '+r.error.message;$('#lerr').classList.remove('hide');return}
  $('#lpw').value='';entrar(r.data.user)};
 $('#lforgot').onclick=()=>{$('#lok').textContent='Peça ao administrador para gerar uma nova senha no Supabase (Authentication → Users → seu e-mail → Send password recovery), ou para cadastrar você de novo.';$('#lok').classList.remove('hide')};
-$('#sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#sair').onclick=async()=>{await IDB.del();await sb.auth.signOut();location.reload()};
 $('#tog').onclick=()=>{if(matchMedia('(max-width:768px)').matches)document.body.classList.toggle('open');else document.body.classList.toggle('mini')};
 document.querySelectorAll('nav.menu button').forEach(b=>b.addEventListener('click',()=>document.body.classList.remove('open')));
 (async()=>{if(!window.supabase){telaLogin('Não consegui carregar a biblioteca de login (sem internet?). Recarregue a página.');return}
