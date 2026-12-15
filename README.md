@@ -5,7 +5,23 @@ exportado do sistema Alpha7 (Excel/CSV), confere NCM, alíquota de ICMS, CST/CSO
 e CST de PIS/COFINS contra a legislação de São Paulo e gera um relatório em Excel.
 Também estima o ICMS e o PIS/COFINS sobre os relatórios de vendas e compras.
 
-Para usar: abra `index.html` no navegador. Tudo roda localmente; nenhum dado sai do computador.
+Para usar: abra `index.html` no navegador e entre com seu e-mail e senha.
+
+## Login e banco de dados (Supabase)
+- O validador tem login. Só entra quem o administrador cadastrou no Supabase
+  (Authentication → Users → Add user, marcando “Auto Confirm User”) e que está **Liberado** na tela **Usuários**.
+  O primeiro usuário cadastrado vira administrador.
+- **Cadastro salvo no banco:** a planilha de produtos e a lista de códigos de barras ficam gravadas. Ao entrar,
+  o validador já carrega e valida o cadastro salvo. Ao importar de novo, só o que mudou é gravado, e cada
+  campo alterado fica no histórico (ex.: Perfil ICMS 18% → 25%), visível em **Cadastro de produtos**.
+- **Vendas:** os XMLs são lidos só no computador (têm CPF de clientes e não vão para o banco).
+  No banco fica apenas o resultado por loja e mês, em **Resultados salvos**. Reprocessar um mês substitui o anterior.
+- A chave que está no `index.html` é a pública (publishable). Ela não dá acesso a nada sem login:
+  as regras de segurança do banco (RLS) bloqueiam quem não está cadastrado e liberado.
+  A chave secreta (service_role/secret) nunca vai no código.
+- Estrutura do banco: `supabase/migrations/0001_estrutura_inicial.sql` (rodar uma vez no SQL Editor do Supabase).
+- Visual: padrão “Corporate Glass” do Grupo Farmalar Multidrogas (fonte Instrument Sans, azul/navy, vidro fosco),
+  com tema claro ou escuro conforme o Windows.
 
 As regras e as fontes oficiais usadas ficam na aba **Regras e fontes**.
 O resultado é uma estimativa: a apuração oficial é do escritório de contabilidade.
