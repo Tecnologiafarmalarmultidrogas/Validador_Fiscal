@@ -1,77 +1,241 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Validador Fiscal – Farmácia</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Validador Fiscal – Grupo Farmalar Multidrogas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <!-- SheetJS 0.18.5 com gravação de estilos (cores) no Excel -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<!-- Login e banco de dados -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
-:root{--brand:#1A5494;--primary:#D5022D;--support:#91CDD8;--bg:#F7F9FC;--surface:#fff;--line:#E4E9F0;--text:#1F2937;--muted:#5A6B80;--soft:#EEF6F8;--ok:#15803d;--warn:#b45309;--radius:6px;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1722;--surface:#17212e;--line:#2a3849;--text:#e6ebf2;--muted:#9fb0c4;--soft:#1b2a3a}}
+/* Padrão visual "Corporate Glass" – Grupo Farmalar Multidrogas */
+:root{--radius:.75rem;--card-radius:.875rem;
+ --background:oklch(.976 .006 264);--foreground:oklch(.261 .046 260);--card:oklch(1 0 0);
+ --primary:oklch(.547 .199 259);--primary-foreground:oklch(1 0 0);--secondary:oklch(.96 .012 260);
+ --muted:oklch(.962 .009 260);--muted-foreground:oklch(.58 .029 258);--accent:oklch(.962 .02 262);
+ --destructive:oklch(.577 .215 27);--border:oklch(.927 .012 260);--input:oklch(.883 .014 260);
+ --brand-navy:oklch(.292 .089 260);--sidebar:var(--brand-navy);--sidebar-foreground:oklch(.986 .004 260);
+ --sidebar-accent:var(--primary);--sidebar-border:oklch(1 0 0 / .12);--sidebar-ring:oklch(.75 .12 251);
+ --warning:oklch(.957 .045 85);--warning-foreground:oklch(.46 .105 67);--success:oklch(.961 .036 155);--success-foreground:oklch(.44 .11 155);
+ --success-vivid:oklch(.72 .19 149);--warning-vivid:oklch(.75 .19 48);
+ --primary-light:oklch(.64 .2 255);--sidebar-light:oklch(.47 .135 260);--workspace-glow:oklch(.32 .075 262);
+ --ok:var(--success-foreground);--bad:var(--destructive);--warn:var(--warning-foreground);
+ --glass-blur:16px;--glass-surface:color-mix(in oklab,var(--card) 58%,transparent);--glass-surface-strong:color-mix(in oklab,var(--card) 80%,transparent);
+ --glass-highlight:color-mix(in oklab,oklch(1 0 0) 72%,transparent);
+ --glass-sheen:linear-gradient(135deg,color-mix(in oklab,oklch(1 0 0) 62%,transparent) 0%,color-mix(in oklab,oklch(1 0 0) 16%,transparent) 38%,transparent 62%,color-mix(in oklab,var(--accent) 30%,transparent) 100%);
+ --surface-shadow:0 10px 30px -9px color-mix(in oklab,var(--brand-navy) 34%,transparent),0 2px 5px color-mix(in oklab,var(--primary) 8%,transparent),inset 0 1px 0 var(--glass-highlight),inset 0 0 0 1px color-mix(in oklab,oklch(1 0 0) 55%,transparent);
+ --floating-shadow:0 18px 60px -18px color-mix(in oklab,var(--brand-navy) 25%,transparent);
+ --gradient-action:linear-gradient(135deg,var(--primary-light),var(--primary));
+ --gradient-sidebar:linear-gradient(155deg,var(--brand-navy) 10%,var(--sidebar-light) 65%,var(--brand-navy));
+ --gradient-workspace:radial-gradient(120% 60% at 90% -15%,color-mix(in oklab,var(--primary-light) 35%,transparent) 0%,transparent 55%),linear-gradient(170deg,var(--workspace-glow) 0%,oklch(.2 .06 262) 55%,oklch(.145 .04 262) 100%);
+ --gradient-surface:linear-gradient(135deg,color-mix(in oklab,var(--card) 62%,transparent) 25%,color-mix(in oklab,var(--card) 40%,transparent));
+ --action-shadow:0 4px 12px -3px color-mix(in oklab,var(--primary) 38%,transparent),inset 0 1px 0 color-mix(in oklab,var(--primary-foreground) 22%,transparent);
+ --ts:0 1px 3px rgba(0,0,0,.4);--ts-lg:0 2px 6px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root{
+ --background:oklch(.18 .026 260);--foreground:oklch(.955 .01 260);--card:oklch(.227 .029 260);
+ --primary:oklch(.686 .167 256);--primary-foreground:oklch(.17 .034 260);--secondary:oklch(.278 .027 260);
+ --muted:oklch(.271 .025 260);--muted-foreground:oklch(.73 .027 260);--accent:oklch(.29 .058 260);
+ --destructive:oklch(.7 .18 25);--border:oklch(.355 .025 260);--input:oklch(.43 .029 260);
+ --brand-navy:oklch(.195 .044 260);--sidebar-foreground:oklch(.97 .01 260);--sidebar-accent:oklch(.49 .15 259);
+ --warning:oklch(.31 .057 78);--warning-foreground:oklch(.83 .1 78);--success:oklch(.3 .054 155);--success-foreground:oklch(.8 .11 155);
+ --success-vivid:oklch(.76 .2 149);--warning-vivid:oklch(.78 .19 48);--primary-light:oklch(.73 .14 255);--sidebar-light:oklch(.35 .09 260);--workspace-glow:oklch(.25 .065 262);
+ --surface-shadow:0 10px 30px -10px color-mix(in oklab,oklch(0 0 0) 55%,transparent),inset 0 1px 0 var(--glass-highlight),inset 0 0 0 1px color-mix(in oklab,oklch(1 0 0) 18%,transparent);
+ --glass-surface:color-mix(in oklab,var(--card) 62%,transparent);--glass-surface-strong:color-mix(in oklab,var(--card) 82%,transparent);
+ --glass-highlight:color-mix(in oklab,oklch(1 0 0) 17%,transparent);
+ --glass-sheen:linear-gradient(135deg,color-mix(in oklab,oklch(1 0 0) 12%,transparent) 0%,transparent 46%,color-mix(in oklab,var(--primary) 20%,transparent) 100%)}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;display:flex}
-aside{width:240px;background:var(--brand);color:#fff;padding:24px 12px;flex:none;overflow:auto}
-aside h1{font-size:16px;font-weight:700;margin:0 8px 4px}aside small{display:block;margin:0 8px 24px;opacity:.8;font-size:12px}
-.sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin:0 8px 8px}
-nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;font:inherit;padding:10px 12px;border-radius:var(--radius);cursor:pointer;margin-bottom:2px}
-nav button:hover{background:rgba(213,2,45,.7)}nav button.on{background:var(--primary);font-weight:500}
-main{flex:1;padding:32px;overflow:auto;min-width:0}
-h2{font-size:24px;font-weight:700;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.block{background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:16px}
-label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
-input,select{height:40px;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:0 12px;font:inherit}
-input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(213,2,45,.18)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-button.b{height:40px;border-radius:var(--radius);padding:0 20px;font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text)}
-button.b:hover{background:var(--soft)}button.b.p{background:var(--primary);border-color:var(--primary);color:#fff}button.b.p:hover{opacity:.9}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}.stat b{font-size:26px;display:block}.stat.g b{color:var(--ok)}.stat.r b{color:var(--primary)}.stat.w b{color:var(--warn)}.tag.n,.tag.a{background:var(--muted)}.stat span{color:var(--muted);font-size:12px}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px;background:var(--surface)}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}th{font-size:11px;text-transform:uppercase;color:var(--muted)}
-.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;color:#fff}.tag.d{background:var(--primary)}.tag.v{background:var(--warn)}.tag.o{background:var(--ok)}
-a{color:var(--brand)}@media (prefers-color-scheme:dark){a{color:var(--support)}}
-.muted{color:var(--muted)}.hide{display:none}.empty{text-align:center;padding:40px;color:var(--muted)}
-@media(max-width:760px){body{flex-direction:column}aside{width:100%}main{padding:16px}}
+body{font-family:"Instrument Sans",system-ui,sans-serif;font-size:.875rem;letter-spacing:0;color:var(--foreground);background:var(--background)}
+h1,h2,h3,h4,p,label,button,input,textarea,select{letter-spacing:0}
+.hide{display:none!important}
+/* ---------- Login (seção 9.10) ---------- */
+#login{display:grid;min-height:100vh;background:var(--card)}
+@media(min-width:1024px){#login{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
+.auth-brand{display:none;position:relative;isolation:isolate;overflow:hidden;flex-direction:column;padding:2.5rem 3rem;background-image:var(--gradient-sidebar);color:var(--sidebar-foreground)}
+@media(min-width:1024px){.auth-brand{display:flex}}
+.auth-brand::after{content:"";position:absolute;z-index:-1;width:26rem;height:26rem;border:1px solid var(--sidebar-border);transform:rotate(35deg);right:-18rem;bottom:12%;pointer-events:none}
+.auth-brand .mid{margin:auto 0}
+.auth-brand .eyebrow{font-size:.75rem;font-weight:500;color:color-mix(in oklab,var(--sidebar-foreground) 65%,transparent);text-shadow:var(--ts);margin:0 0 .75rem}
+.auth-brand h1{margin:0;font-size:3rem;line-height:1;font-weight:600;text-shadow:var(--ts-lg)}
+.auth-brand h1 small{display:block;font-size:1.875rem;font-weight:500;margin-top:.5rem}
+.auth-brand .lead{font-size:1.125rem;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);text-shadow:var(--ts);margin:1.25rem 0 0}
+.values{margin-top:2.25rem;display:grid;grid-template-columns:1fr 1fr;gap:.75rem;max-width:32rem}
+.values div{display:flex;height:3.5rem;align-items:center;justify-content:center;border-radius:calc(var(--radius) - 2px);border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);backdrop-filter:blur(4px);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.auth-brand .foot{font-size:.75rem;color:color-mix(in oklab,var(--sidebar-foreground) 65%,transparent);text-shadow:var(--ts)}
+.brandmark{display:flex;align-items:center;gap:.75rem}
+.brandmark .seal{display:flex;width:3.5rem;height:3.5rem;align-items:center;justify-content:center;border-radius:var(--radius);background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff}
+.brandmark .seal svg{width:1.75rem;height:1.75rem}
+.brandmark b{font-size:1.25rem;font-weight:600;line-height:1.75rem;display:block}
+.brandmark span{font-size:.75rem;font-weight:500;opacity:.7}
+.auth-form{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:2.5rem 1.25rem;background:var(--card)}
+.auth-form form{width:100%;max-width:400px}
+.auth-form .mob{display:flex;margin-bottom:1.5rem;color:var(--primary)}
+@media(min-width:1024px){.auth-form .mob{display:none}}
+.auth-form .eyebrow{display:none;font-size:.75rem;font-weight:600;color:var(--primary);margin:0 0 .5rem}
+@media(min-width:1024px){.auth-form .eyebrow{display:block}}
+.auth-form h2{font-size:1.875rem;font-weight:600;margin:0 0 .5rem}
+.auth-form .lead{color:var(--muted-foreground);margin:0 0 1.75rem}
+.field{margin-bottom:1.25rem}.field label{margin-bottom:.5rem}
+.err{border:1px solid color-mix(in oklab,var(--destructive) 40%,transparent);background:color-mix(in oklab,var(--destructive) 10%,transparent);color:var(--destructive);border-radius:calc(var(--radius) - 2px);padding:.75rem 1rem;margin-bottom:1.25rem}
+.okbox{border:1px solid color-mix(in oklab,var(--success-foreground) 35%,transparent);background:var(--success);color:var(--success-foreground);border-radius:calc(var(--radius) - 2px);padding:.75rem 1rem;margin-bottom:1.25rem}
+.btn-go{display:flex!important;width:100%;height:2.75rem!important;justify-content:space-between;align-items:center}
+.auth-form .foot{margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--border);text-align:center;font-size:.75rem;color:var(--muted-foreground);display:flex;gap:.5rem;justify-content:center;align-items:center}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted-foreground);font:inherit;font-size:.75rem;cursor:pointer;display:block;margin:1rem auto 0}
+.linkbtn:hover{color:var(--primary);text-decoration:underline}
+/* ---------- Shell ---------- */
+#app{display:flex;min-height:100vh;position:relative;isolation:isolate;background-color:var(--background);background-image:var(--gradient-workspace);background-repeat:no-repeat;background-attachment:fixed;background-size:100% 100%}
+aside.sb{position:fixed;inset:0 auto 0 0;width:18rem;height:100vh;z-index:20;display:flex;flex-direction:column;overflow:hidden;overflow:clip;background-image:var(--gradient-sidebar);color:var(--sidebar-foreground);transition:width .2s linear}
+aside.sb::before{content:"";position:absolute;inset:55% -30% -10%;background-image:linear-gradient(150deg,transparent 20%,color-mix(in oklab,var(--primary-light) 12%,transparent) 50%,transparent 85%);pointer-events:none}
+.sb-head{padding:1.5rem 1.25rem;position:relative}
+.sb-head .tag2{font-size:11px;color:color-mix(in oklab,var(--sidebar-foreground) 60%,transparent);margin-top:.75rem}
+.sb-content{flex:1;min-height:0;overflow:auto;padding:1rem .75rem;display:flex;flex-direction:column;gap:.75rem;position:relative}
+.sb-content::-webkit-scrollbar{width:6px}.sb-content::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--sidebar-foreground) 35%,transparent);border-radius:9px}
+.grp-label{color:color-mix(in oklab,var(--sidebar-foreground) 55%,transparent);font-size:10px;font-weight:500;text-transform:uppercase;padding:0 .75rem;margin-bottom:.375rem}
+nav.menu{display:flex;flex-direction:column;gap:6px}
+nav.menu button{display:flex;align-items:center;gap:.5rem;height:2.5rem;padding:.5rem .75rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);font:inherit;font-size:.875rem;text-align:left;cursor:pointer;white-space:nowrap}
+nav.menu button svg{width:1rem;height:1rem;flex:none}
+nav.menu button:hover{background:color-mix(in oklab,var(--sidebar-accent) 70%,transparent);color:#fff}
+nav.menu button.on{background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff;font-weight:500}
+nav.menu button:focus-visible{outline:2px solid var(--sidebar-ring);outline-offset:1px}
+.sb-foot{padding:1rem;position:relative}
+.user{display:flex;gap:.75rem;align-items:center;margin-bottom:.5rem;min-width:0}
+.avatar{width:2.25rem;height:2.25rem;flex:none;border-radius:99px;border:1px solid var(--sidebar-border);background:color-mix(in oklab,var(--sidebar-accent) 30%,transparent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600}
+.user b{display:block;font-size:.875rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user small{display:block;font-size:11px;color:color-mix(in oklab,var(--sidebar-foreground) 60%,transparent);margin-top:.125rem}
+.sair{display:flex;width:100%;align-items:center;gap:.5rem;height:2.25rem;padding:0 .75rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;color:color-mix(in oklab,var(--sidebar-foreground) 80%,transparent);font:inherit;cursor:pointer}
+.sair:hover{background:color-mix(in oklab,var(--sidebar-accent) 30%,transparent);color:#fff}.sair svg{width:1rem;height:1rem}
+.mainwrap{flex:1;min-width:0;margin-left:18rem;transition:margin .2s linear;display:flex;flex-direction:column}
+body.mini aside.sb{width:3rem}body.mini .mainwrap{margin-left:3rem}
+body.mini .sb-head{padding:1rem .5rem}body.mini .sb-head .brandmark>div,body.mini .sb-head .tag2,body.mini .grp-label,body.mini nav.menu button span,body.mini .user>div,body.mini .sair span{display:none}
+body.mini .sb-head .seal{width:2rem;height:2rem}body.mini .sb-head .seal svg{width:1rem;height:1rem}
+body.mini .sb-content{padding:1rem .5rem}body.mini nav.menu button{width:2rem;height:2rem;padding:.5rem;justify-content:center}body.mini .sb-foot{padding:.5rem}body.mini .sair{width:2rem;padding:.5rem;justify-content:center}body.mini .avatar{width:2rem;height:2rem}
+header.top{display:grid;min-height:2.75rem;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:0 2rem;color:var(--sidebar-foreground);text-shadow:var(--ts)}
+.iconbtn{display:inline-flex;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:transparent;color:inherit;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.1)}.iconbtn svg{width:1.125rem;height:1.125rem;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.dbst{font-size:.75rem;color:color-mix(in oklab,var(--sidebar-foreground) 75%,transparent)}
+#app main{min-width:0;flex:1;padding:.75rem 2rem 2rem}
+#app main>section{margin-inline:auto;width:100%;max-width:96rem}
+@media(max-width:768px){aside.sb{transform:translateX(-100%);transition:transform .2s}body.open aside.sb{transform:none}.mainwrap{margin-left:0!important}#app main{padding:.25rem 1rem 1rem}header.top{padding:0 1rem}body.mini aside.sb{width:18rem}}
+/* Cabeçalho de página (9.1) */
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem 1rem;padding-bottom:1.25rem}
+.ph>div{display:flex;min-width:0;align-items:center;gap:1rem}
+.ph .ico{display:none;width:3rem;height:3rem;flex:none;align-items:center;justify-content:center;border-radius:var(--radius);background-image:var(--gradient-action);box-shadow:var(--action-shadow);color:#fff;border:1px solid color-mix(in oklab,var(--primary) 10%,transparent)}
+@media(min-width:640px){.ph .ico{display:flex}}.ph .ico svg{width:1.5rem;height:1.5rem}
+.ph .co{display:inline-block;margin:0 0 .375rem;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:.125rem .625rem;font-size:.75rem;font-weight:800;letter-spacing:.12em;color:var(--primary-light);text-shadow:var(--ts)}
+.ph h2{margin:0;font-size:1.5rem;line-height:2rem;font-weight:600;color:var(--sidebar-foreground);text-shadow:var(--ts-lg);overflow-wrap:anywhere}
+.ph p.sub{margin:.375rem 0 0;font-size:.875rem;line-height:1.5rem;color:color-mix(in oklab,var(--sidebar-foreground) 70%,transparent);text-shadow:var(--ts)}
+@media(max-width:767px){.ph h2{font-size:1.375rem;line-height:1.75rem}}
+/* Vidro fosco (seção 5) */
+.card,.stat,.corporate-dialog{background-color:var(--glass-surface);background-image:var(--glass-sheen);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(140%);backdrop-filter:blur(var(--glass-blur)) saturate(140%);border-radius:var(--card-radius);box-shadow:var(--surface-shadow)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.stat{background-color:var(--card)}}
+@media (prefers-reduced-transparency:reduce){.card,.stat{background-color:var(--card);backdrop-filter:none}}
+.card{padding:1.5rem;margin-bottom:1rem;color:var(--foreground)}
+.card,.stat{--muted-foreground:oklch(.46 .035 258)}
+@media (prefers-color-scheme:dark){.card,.stat{--muted-foreground:oklch(.78 .027 260)}}
+.card h3,.card>b:first-child{display:block;font-size:1.0625rem;line-height:1.5rem;font-weight:600;margin:0 0 .25rem}
+.block{background:color-mix(in oklab,var(--accent) 45%,transparent);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-top:1rem}
+label{display:block;font-size:.8125rem;font-weight:500;margin-bottom:.25rem}
+input,select{height:2.5rem;width:100%;background:var(--card);color:var(--foreground);border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);padding:0 .75rem;font:inherit}
+input[type=file]{padding:.45rem .5rem;height:auto}
+input:focus,select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 22%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+button.b{display:inline-flex;align-items:center;gap:.5rem;height:2.5rem;border-radius:var(--radius);padding:0 1rem;font:inherit;font-weight:500;cursor:pointer;border:1px solid var(--input);background:var(--card);color:var(--foreground)}
+button.b:hover{border-color:color-mix(in oklab,var(--primary) 30%,transparent);background:var(--accent)}
+button.b.p{background-color:var(--primary);background-image:var(--gradient-action);box-shadow:var(--action-shadow);border-color:transparent;color:#fff}
+button.b.p:hover{filter:brightness(1.06)}button.b:disabled{opacity:.6;cursor:wait}
+button.b.danger{color:var(--destructive)}button.b svg{width:1rem;height:1rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-bottom:1rem}
+.stat{position:relative;overflow:hidden;padding:1rem 1.125rem 1.125rem;color:var(--foreground)}
+.stat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--metric,var(--muted-foreground));opacity:.85}
+.stat b{font-size:1.625rem;font-weight:600;display:block;font-variant-numeric:tabular-nums}.stat span{color:var(--muted-foreground);font-size:.75rem}
+.stat.g{--metric:var(--success-vivid)}.stat.g b{color:var(--ok)}.stat.r{--metric:var(--destructive)}.stat.r b{color:var(--bad)}.stat.w{--metric:var(--warning-vivid)}.stat.w b{color:var(--warn)}
+.wrap{overflow-x:auto}.wrap.card{padding:0;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{text-align:left;padding:.625rem .75rem;border-bottom:1px solid var(--border);vertical-align:top;font-size:.8125rem}
+th{font-size:.75rem;font-weight:500;color:var(--muted-foreground);background:color-mix(in oklab,var(--accent) 55%,var(--card));position:sticky;top:0}
+table:has(#tb){min-width:1500px}table:has(#xpr),table:has(#salib){min-width:1200px}
+tbody tr:nth-child(even){background:color-mix(in oklab,var(--accent) 30%,transparent)}
+.tag{display:inline-block;padding:.125rem .5rem;border-radius:99px;font-size:.6875rem;font-weight:600;color:#fff;box-shadow:0 3px 10px -5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.tag.d{background-image:linear-gradient(135deg,color-mix(in oklab,var(--destructive) 70%,white),var(--destructive))}
+.tag.v{background-image:linear-gradient(135deg,color-mix(in oklab,var(--warning-vivid) 70%,white),var(--warning-vivid))}
+.tag.o{background-image:linear-gradient(135deg,color-mix(in oklab,var(--success-vivid) 70%,white),var(--success-vivid))}
+.tag.n,.tag.a{background-image:linear-gradient(135deg,color-mix(in oklab,var(--muted-foreground) 55%,var(--card)),var(--muted-foreground));color:var(--card)}
+.card a,td a{color:var(--primary)}
+.muted{color:var(--muted-foreground)}.empty{text-align:center;padding:2.5rem;color:var(--muted-foreground)}
+.pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.75rem;padding:.125rem .625rem;border-radius:99px;border:1px solid rgba(255,255,255,.3)}
+.pill i{width:.5rem;height:.5rem;border-radius:99px;background:var(--success-vivid);display:inline-block}.pill.off i{background:var(--warning-vivid)}
+.prog{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin-top:.5rem}.prog i{display:block;height:100%;width:0;background-image:var(--gradient-action);transition:width .2s}
+.loading{display:flex;min-height:100vh;align-items:center;justify-content:center;background-image:var(--gradient-workspace);background-color:var(--background);color:var(--sidebar-foreground);text-shadow:var(--ts)}
 </style></head><body>
-<aside><h1>Validador Fiscal</h1><small>Farmácia · SP · 2026</small><div class="sec">Menu</div>
-<nav><button class="on" data-t="imp">Importar e validar</button><button data-t="res">Resultados</button><button data-t="reg">Regras e fontes</button><button data-t="xml">Vendas (XML) – pago a mais/menos</button><button data-t="est">Estimativa de impostos</button><button data-t="leg">Legenda</button></nav></aside>
+<div id="boot" class="loading">Carregando…</div>
+<main id="login" class="hide">
+<section class="auth-brand"><div class="brandmark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>FARMALAR</b><span>Validador Fiscal</span></div></div>
+<div class="mid"><p class="eyebrow">GRUPO FARMALAR MULTIDROGAS</p><h1>Validador<small>Fiscal</small></h1><p class="lead">Cadastro e vendas conferidos com a legislação oficial de São Paulo.</p>
+<div class="values"><div>Respeito</div><div>Honestidade</div><div>Ética</div><div>Empatia</div><div>Responsabilidade</div><div>Oportunidade</div></div></div>
+<p class="foot">ICMS · Substituição tributária · PIS/COFINS · RICMS/SP</p></section>
+<section class="auth-form"><form id="lform" autocomplete="on"><div class="mob brandmark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>FARMALAR</b><span style="color:var(--muted-foreground)">Validador Fiscal</span></div></div>
+<p class="eyebrow">ACESSO CORPORATIVO</p><h2 id="ltit">Bem-vindo de volta</h2><p class="lead" id="lsub">Entre com o e-mail e a senha cadastrados.</p>
+<div id="lerr" class="err hide"></div><div id="lok" class="okbox hide"></div>
+<div class="field"><label for="lmail">E-mail</label><input id="lmail" type="email" autocomplete="username" required></div>
+<div class="field" id="lpwf"><label for="lpw">Senha</label><input id="lpw" type="password" autocomplete="current-password" required></div>
+<button class="b p btn-go" id="lbtn" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+<button class="linkbtn" type="button" id="lforgot">Esqueci minha senha</button>
+<p class="foot"><svg style="width:1rem;height:1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Acesso exclusivo para usuários autorizados.</p></form></section></main>
+<div id="app" class="hide">
+<aside class="sb"><div class="sb-head"><div class="brandmark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>FARMALAR</b><span>CORPORATE</span></div></div><p class="tag2">Validador Fiscal · SP · Lucro Real</p></div>
+<div class="sb-content">
+<div><p class="grp-label">Cadastro</p><nav class="menu"><button class="on" data-t="imp" title="Cadastro de produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Cadastro de produtos</span></button><button data-t="res" title="Resultado do cadastro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg><span>Resultado do cadastro</span></button></nav></div>
+<div><p class="grp-label">Vendas</p><nav class="menu"><button data-t="xml" title="Vendas (XML)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg><span>Vendas (XML) – a mais/menos</span></button><button data-t="sal" title="Resultados salvos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg><span>Resultados salvos</span></button><button data-t="est" title="Estimativa de impostos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><span>Estimativa de impostos</span></button></nav></div>
+<div><p class="grp-label">Referência</p><nav class="menu"><button data-t="reg" title="Regras e fontes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span>Regras e fontes</span></button><button data-t="leg" title="Legenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Legenda</span></button></nav></div>
+<div id="gadm" class="hide"><p class="grp-label">Gestão</p><nav class="menu"><button data-t="usu" title="Usuários"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Usuários</span></button></nav></div>
+</div>
+<div class="sb-foot"><div class="user"><span class="avatar" id="uav">?</span><div style="min-width:0"><b id="unome">—</b><small id="upapel">—</small></div></div><button class="sair" id="sair" title="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg><span>Sair</span></button></div></aside>
+<div class="mainwrap"><header class="top"><div><button class="iconbtn" id="tog" title="Recolher menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button></div><span class="pill" id="dbpill"><i></i><span id="dbpt">Banco conectado</span></span></header>
 <main>
-<section id="imp"><h2>Importar produtos</h2><p class="sub">Exporte do seu sistema em Excel/CSV, envie aqui e indique quais colunas são quais.</p>
+<section id="imp"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Cadastro de produtos</h2><p class="sub">Importe a planilha de produtos e a lista de códigos de barras do Alpha7. Fica salvo no banco: na próxima importação, só o que mudou é gravado.</p></div></div></header>
 <div class="card"><label>1. Planilha de produtos com o perfil fiscal (.xlsx, .xls ou .csv)</label><input type="file" id="file" accept=".xlsx,.xls,.csv"><div style="margin-top:12px"><label>2. Lista de códigos de barras e etiquetas (opcional, mas recomendada)</label><input type="file" id="barf" accept=".xlsx,.xls,.csv"><p class="muted" id="barmsg" style="margin:4px 0 0">Planilha com “Codigo Produto”, “Barra” e “Etiqueta”. É cruzada com a planilha 1 pelo código do produto: traz os códigos de barras (para usar a CMED) e a etiqueta, que é o código que vai nas notas.</p></div>
 <div id="map" class="hide"><div class="block"><b>Mapeamento de colunas</b><p class="muted" style="margin:4px 0 12px">Só NCM e Descrição são obrigatórios; cada coluna extra ativa mais verificações.</p><div class="grid" id="mapgrid"></div></div>
-<div class="row"><button class="b p" id="go">Validar produtos</button><span class="muted" id="info"></span></div></div></div>
+<div class="row"><button class="b p" id="go">Salvar no banco e validar</button><span class="muted" id="info"></span></div></div></div>
+<div class="card" id="dbcard"><h3>Banco de dados</h3><p class="muted" id="dbinfo" style="margin:0">Carregando…</p><div class="prog hide" id="dbprog"><i></i></div>
+<div id="dbhist" class="hide" style="margin-top:1rem"><b style="font-weight:600">Últimas alterações no cadastro</b><p class="muted" style="margin:.25rem 0 .75rem">O que mudou em cada produto entre uma importação e outra (ex.: Perfil ICMS 18% → 25%).</p><div class="wrap" style="max-height:360px;overflow:auto"><table style="min-width:700px"><thead><tr><th>Quando</th><th>Produto</th><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead><tbody id="dbhtb"></tbody></table></div></div></div>
 <div class="card"><b>Lista oficial CMED/Anvisa (medicamentos)</b><p class="muted" id="cmedinfo"></p><p class="muted">Pelo código de barras, o validador pega da lista oficial a substância, o tipo (genérico, similar, novo…), a lista de PIS/COFINS e o registro, sem depender da descrição e da Classificação do cadastro. A CMED publica lista nova todo mês em gov.br/anvisa (Medicamentos › CMED › Preços).</p><label>Carregar lista mais nova (.xlsx da CMED, PMC ou PMVG)</label><input type="file" id="cmedf" accept=".xlsx,.xls"><p class="muted" id="cmedmsg"></p></div>
 <div class="card"><b>Grupos reconhecidos na coluna “Grupo”</b><p class="muted">Genérico, Referência (ou Ético/Marca), Similar, Perfumaria/Higiene/Cosmético, Alimento. Sem a coluna, o grupo é deduzido pelo NCM (3003/3004 = medicamento; 3303–3307 = perfumaria).</p>
 <button class="b" id="tpl">Baixar planilha modelo</button></div></section>
 
-<section id="res" class="hide"><h2>Resultados</h2><p class="sub" id="ressub">Nenhuma validação feita ainda.</p>
+<section id="res" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Resultado do cadastro</h2><p class="sub" id="ressub">Nenhuma validação feita ainda.</p></div></div></header>
 <div id="resbody" class="hide"><div class="stats" id="stats"></div>
 <div class="row" style="margin:0 0 16px"><div style="width:300px"><select id="fg"><option value="">Todas as classificações</option></select></div><div style="width:220px"><select id="flt"><option value="">Todos os status</option><option value="d">Somente divergentes</option><option value="v">Somente a verificar</option><option value="o">Somente corretos</option><option value="n">Sem regra para conferir</option><option value="a">Avisos de cadastro (imposto não muda)</option></select></div><button class="b p" id="exp">Exportar resultado (.xlsx)</button><button class="b" id="expd">Divergências (.xlsx)</button><button class="b" id="pdfd">Divergências (PDF)</button></div>
 <div class="wrap card" style="padding:0"><table><thead><tr><th>Produto</th><th>Cód. Barras/Etiq.</th><th>Classificação</th><th>Onde está o problema</th><th>Sistema Alpha7</th><th>Fonte oficial</th><th>Status</th><th>Confirmação da fonte</th><th>Motivo e base legal</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
 
-<section id="reg" class="hide"><h2>Regras e fontes</h2><p class="sub">Base usada pelo validador (UF SP). Cada regra mostra o ato legal e o nível de confirmação. Revise com seu contador antes de corrigir cadastros.</p>
+<section id="reg" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Regras e fontes</h2><p class="sub">Base usada pelo validador (UF SP). Cada regra mostra o ato legal e o nível de confirmação. Revise com seu contador antes de corrigir cadastros.</p></div></div></header>
 <div class="wrap card" style="padding:0"><table><thead><tr><th>Regra</th><th>Vigência</th><th>Fonte oficial</th><th>Verificação</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="card"><b>Regra própria por NCM</b><p class="muted">Para alimentos e casos específicos, cadastre NCM (ou início do NCM), alíquota esperada e a fonte.</p>
 <div class="grid"><div><label>NCM (prefixo)</label><input id="cn" placeholder="1905"></div><div><label>ICMS esperado (%)</label><input id="ca" placeholder="12"></div><div><label>Fonte</label><input id="cf" placeholder="RICMS/SP, art. ..."></div></div>
 <div class="row"><button class="b" id="cadd">Adicionar regra</button></div></div></section>
-<section id="xml" class="hide"><h2>Vendas pelos XMLs das notas</h2><p class="sub">Compara, item por item, o ICMS que saiu em cada nota com o que a lei mandava na data da venda. Mostra quanto foi pago a mais e a menos por loja, por mês e por produto.</p>
+<section id="xml" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Vendas pelos XMLs das notas</h2><p class="sub">Compara, item por item, o ICMS de cada nota com o que a lei mandava na data da venda. Os XMLs são lidos só no seu computador; no banco fica apenas o resultado por loja e mês.</p></div></div></header>
 <div class="card"><label>XMLs das NFC-e/NF-e (.zip de uma loja, .zip com todas, vários .zip ou .xml soltos)</label><input type="file" id="xf" accept=".zip,.xml" multiple>
 <p class="muted">A loja é reconhecida pelo CNPJ do emitente. Pode carregar loja por loja: os dados vão se somando. Notas com evento de cancelamento no arquivo são excluídas. Para usar a Classificação dos produtos que não estão na CMED, valide o cadastro antes (aba Importar e validar).</p>
-<div class="row"><span class="muted" id="xmsg"></span><button class="b" id="xclr">Limpar vendas carregadas</button></div></div>
+<div class="row"><span class="muted" id="xmsg"></span><span class="muted" id="xsave"></span><button class="b" id="xclr">Limpar vendas carregadas</button></div></div>
 <div id="xres" class="hide"><div class="row" style="margin:0 0 16px"><div style="width:280px"><select id="xl"></select></div><div style="width:180px"><select id="xm"></select></div><div style="width:200px"><select id="xs"><option value="">Todas as diferenças</option><option>Pago a mais</option><option>Pago a menos</option><option>Verificar</option><option>Sem regra de ICMS</option></select></div><button class="b p" id="xexp">Exportar (.xlsx)</button><button class="b" id="xpdf">Relatório (PDF)</button></div>
 <div class="stats" id="xstats"></div>
 <div class="wrap card" style="padding:0"><table><thead><tr><th>Loja</th><th>Mês</th><th>Notas</th><th>Vendas</th><th>ICMS cobrado</th><th>ICMS devido</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th><th>PIS/COFINS a mais</th></tr></thead><tbody id="xlj"></tbody></table></div>
 <div class="wrap card" style="padding:0"><table style="min-width:700px"><thead><tr><th>De onde vêm as diferenças (motivo)</th><th>Linhas</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th></tr></thead><tbody id="xmot"></tbody></table></div>
-<p class="muted" id="xpn"></p><div class="wrap card" style="padding:0"><table><thead><tr><th>Loja · mês</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei na data</th><th>Vendido</th><th>Diferença (cobrado − devido)</th><th>Motivo</th></tr></thead><tbody id="xpr"></tbody></table></div></div></section>
-<section id="est" class="hide"><h2>Estimativa de impostos</h2><p class="sub">ICMS estimado sobre as vendas, pelo cadastro do Alpha7 e pela regra oficial, com a redução e o crédito das compras. É uma estimativa: a apuração oficial é do contador.</p>
+<p id="xpn" style="color:var(--sidebar-foreground);text-shadow:var(--ts);opacity:.85"></p><div class="wrap card" style="padding:0"><table><thead><tr><th>Loja · mês</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei na data</th><th>Vendido</th><th>Diferença (cobrado − devido)</th><th>Motivo</th></tr></thead><tbody id="xpr"></tbody></table></div></div></section>
+<section id="est" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Estimativa de impostos</h2><p class="sub">ICMS estimado sobre as vendas, pelo cadastro do Alpha7 e pela regra oficial, com a redução e o crédito das compras. É uma estimativa: a apuração oficial é do contador.</p></div></div></header>
 <div class="card"><p style="margin:0 0 12px">Cadastro carregado: <b id="cadn">0</b> produtos <span class="muted">(importe e clique em “Validar produtos” em cada planilha do cadastro antes de calcular)</span></p>
 <div class="grid"><div><label>Relatório de vendas (.xls)</label><input type="file" id="fv" accept=".xls,.xlsx,.csv"></div><div><label>Relatório de compras (.xls)</label><input type="file" id="fc" accept=".xls,.xlsx,.csv"></div><div><label>Período das compras (se não vier no arquivo)</label><input id="pc" placeholder="05/10/2026 a 10/10/2026"></div></div>
 <div class="row"><button class="b p" id="calc">Calcular estimativa</button><span class="muted" id="estmsg"></span></div></div>
 <div id="estres" class="hide"></div></section>
-<section id="leg" class="hide"><h2>Legenda</h2><p class="sub">Como ler cada coluna, cada status e cada conferência. Esta legenda também sai no Excel exportado.</p><div id="legbody"></div></section>
-</main>
+<section id="leg" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Legenda</h2><p class="sub">Como ler cada coluna, cada status e cada conferência. Esta legenda também sai no Excel exportado.</p></div></div></header><div id="legbody"></div></section>
+
+<section id="sal" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Resultados salvos</h2><p class="sub">Resultados das vendas guardados no banco, por loja e mês. Reprocessar os XMLs de um mês substitui o resultado anterior desse mês.</p></div></div></header>
+<div class="wrap card"><table><thead><tr><th>Loja</th><th>Mês</th><th>Notas</th><th>Vendas</th><th>ICMS cobrado</th><th>ICMS devido</th><th>Pago a mais</th><th>Pago a menos</th><th>A verificar</th><th>Gerado em</th><th></th></tr></thead><tbody id="saltb"><tr><td colspan="11" class="empty">Carregando…</td></tr></tbody></table></div>
+<div id="salit" class="hide"><div class="row" style="margin:0 0 1rem"><b id="salt" style="color:var(--sidebar-foreground);text-shadow:var(--ts);font-size:1.0625rem;font-weight:600"></b><button class="b p" id="salexp">Exportar (.xlsx)</button></div>
+<div class="wrap card"><table><thead><tr><th>Situação</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei</th><th>Vendido</th><th>Diferença</th><th>Motivo</th></tr></thead><tbody id="salib"></tbody></table></div></div></section>
+<section id="usu" class="hide"><header class="ph"><div><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><div><p class="co">GRUPO FARMALAR MULTIDROGAS</p><h2>Usuários</h2><p class="sub">Quem pode entrar no validador. Para cadastrar alguém novo: no Supabase, Authentication → Users → Add user (marcar “Auto Confirm User”); a pessoa aparece aqui e você define se é administrador ou se fica bloqueada.</p></div></div></header>
+<div class="wrap card"><table style="min-width:640px"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Acesso</th><th>Desde</th></tr></thead><tbody id="usutb"></tbody></table></div></section>
+</main></div></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RI='https://legislacao.fazenda.sp.gov.br/Paginas/art052.aspx';
@@ -157,14 +321,14 @@ drawLeg();
 const CODES=new Map();// Raiz da classificação do Alpha7: "PRINCIPAL > REFERÊNCIA > ANTICONCEPCIONAL > ..." -> "REFERÊNCIA"
 function classRoot(c){const pt=String(c??'').split('>').map(x=>x.trim()).filter(Boolean);if(pt.length>1&&norm(pt[0])==='principal')pt.shift();return pt[0]||'(sem classificação)'}
 const CAD=new Map();let EST=null;
-function cadInfo(r,m){const {ncm,g,gCad,per,med,txt,cm,A,cmBad}=ctx(r,m);
+function cadInfo(r,m){const {ncm,g,gCad,per,med,txt,cm,A,cmBad,cmMix}=ctx(r,m);
  const P=m.icms?parsePerfil(r[m.icms]):null,cst=P?P.cst:(m.cst?ncst(r[m.cst]):''),ac=P?P.aliq:(m.icms?num(r[m.icms]):null),rd=P?P.red:0,zero=/^(40|41|50|60|500)$/.test(cst);
  const a7=ac!=null?{aliq:zero?0:ac*(1-rd/100),cheia:ac}:null;let lei=a7,nota='sem regra oficial: usado o cadastro';
  const sx=spec(ncm,txt+' '+(cm?norm(cm.s):''));
  if(sx){lei={aliq:sx.e,cheia:sx.e};nota='regra oficial específica por NCM'}
  else if(med){const a=A.a,ch=g==='Genérico'?12:(g==='Medicamento'&&(ac===12||ac===18)?ac:18);if(/^(40|41|50)$/.test(cst)){lei=a7;nota='isento no cadastro: a verificar'}else{lei=a?{aliq:7,cheia:ch}:{aliq:ch,cheia:ch};nota=a?'benefício de 7% (Anexo II, art. 3º, XXIV)':'regra oficial de medicamento'}}
  else if(per){const x=perExp(ncm,txt);lei={aliq:x.e,cheia:x.e};nota='regra oficial de perfumaria (art. 55, IV)'}
- return{cod:m.cod?codKey(r[m.cod]):'',eans:m.cod&&BAR.get(codKey(r[m.cod]))?BAR.get(codKey(r[m.cod])).eans.map(eanKey):[],k:norm(r[m.desc]),root:classRoot(m.grupo?r[m.grupo]:''),ean:eanKey(eanCad(r,m)),g,a7,lei,nota,pis:m.pis?((parsePerfil(r[m.pis])||{}).cst||ncst(String(r[m.pis]).replace(/\D/g,'').slice(0,2))):''}}
+ return{cmMix,cod:m.cod?codKey(r[m.cod]):'',eans:m.cod&&BAR.get(codKey(r[m.cod]))?BAR.get(codKey(r[m.cod])).eans.map(eanKey):[],k:norm(r[m.desc]),root:classRoot(m.grupo?r[m.grupo]:''),ean:eanKey(eanCad(r,m)),g,a7,lei,nota,pis:m.pis?((parsePerfil(r[m.pis])||{}).cst||ncst(String(r[m.pis]).replace(/\D/g,'').slice(0,2))):''}}
 // Cores no Excel: cabeçalho azul, pago a mais em verde, pago a menos em vermelho, verificar em laranja
 const XC_VERDE='15803D',XC_VERM='D5022D',XC_LAR='B45309';
 function pintar(ws,cor){if(!ws['!ref'])return;const R=XLSX.utils.decode_range(ws['!ref']),H=[];
@@ -185,7 +349,7 @@ function calcEst(V,C){const G={},P=[],nf=[],stl=[];let tv=0,sem=0,cI=0,cP=0,dP=0
 function drawEst(R,V,C,pc){EST=R;const per=V.per||'não informado',pct=R.tv?R.sem/R.tv*100:0,par=pct>5?' (parcial)':'',conf=V.tot==null?'':(Math.abs(V.tot-R.tv)<0.5?'Soma conferida com o total do relatório.':'ATENÇÃO: a soma ('+brl(R.tv)+') difere do total do relatório ('+brl(V.tot)+').');
  const cards=[['Vendas no período',brl(R.tv),''],['ICMS pelo cadastro Alpha7'+par,brl(R.T.a7),''],['ICMS pela regra oficial'+par,brl(R.T.lei),''],['Redução de ICMS (benefícios)'+par,brl(R.T.red),'g'],['Crédito de ICMS das compras'+(R.real?' (das NF-e)':' (aproximado)'),brl(R.cI),''],['ICMS líquido estimado'+par,brl(R.liq),'r'],['PIS/COFINS líquido (Lucro Real)'+par,brl(R.pcl),'r'],['Total estimado a pagar'+par,brl(R.liq+R.pcl),'r']].map(c=>`<div class="stat ${c[2]}"><b style="font-size:20px">${c[1]}</b><span>${c[0]}</span></div>`).join('');
  const rows=Object.entries(R.G).sort((a,b)=>b[1].v-a[1].v).map(([g,x])=>`<tr><td>${esc(g)}</td><td>${brl(x.v)}</td><td>${brl(x.a7)}</td><td>${brl(x.lei)}</td><td>${brl(x.red)}</td><td>${brl(x.a7-x.lei)}</td><td>${brl(x.pc)}</td></tr>`).join('');
- $('#estres').classList.remove('hide');$('#estres').innerHTML=(pct>5?`<div class="block" style="margin:0 0 16px;border-color:var(--primary)"><b>Resultado parcial:</b> ${pct.toFixed(1)}% das vendas não têm cadastro importado e ficaram fora do ICMS e do PIS/COFINS. O crédito das compras está completo, então o líquido fica subestimado até importar o cadastro inteiro.</div>`:'')+`<p class="muted">Período das vendas: <b>${esc(per)}</b> · Período das compras: <b>${esc(C?(C.per||pc||'não informado'):'sem relatório')}</b>. ${esc(conf)}</p><div class="stats">${cards}</div>
+ $('#estres').classList.remove('hide');$('#estres').innerHTML=(pct>5?`<div class="block" style="margin:0 0 16px;border-color:var(--bad)"><b>Resultado parcial:</b> ${pct.toFixed(1)}% das vendas não têm cadastro importado e ficaram fora do ICMS e do PIS/COFINS. O crédito das compras está completo, então o líquido fica subestimado até importar o cadastro inteiro.</div>`:'')+`<p class="muted">Período das vendas: <b>${esc(per)}</b> · Período das compras: <b>${esc(C?(C.per||pc||'não informado'):'sem relatório')}</b>. ${esc(conf)}</p><div class="stats">${cards}</div>
  <div class="wrap card" style="padding:0"><table style="min-width:800px"><thead><tr><th>Classificação</th><th>Vendas</th><th>ICMS Alpha7</th><th>ICMS regra oficial</th><th>Redução</th><th>Diferença (Alpha7 − oficial)</th><th>PIS/COFINS</th></tr></thead><tbody>${rows}</tbody></table></div>
  <div class="card"><b>Como ler</b><p class="muted" style="margin:8px 0 0">• O ICMS é calculado sobre o valor vendido, que já inclui o imposto. • <b>Redução</b>: quanto a regra oficial tira do ICMS pelos benefícios (ex.: 12% ou 18% reduzidos a 7%). • <b>Diferença</b> positiva: o cadastro cobra mais que a regra oficial. • Sem regra oficial (alimentos etc.), as duas colunas usam o cadastro. • <b>Crédito de ICMS</b> ${R.real?'= ICMS destacado nas notas menos o ICMS desonerado.':'é aproximação (valor comprado × alíquota): inclua as colunas de ICMS no relatório de compras.'} • <b>PIS/COFINS (Lucro Real)</b>: 9,25% sobre a venda sem o ICMS, só nos produtos com CST 01 no cadastro; crédito de 9,25% sobre a compra (sem ICMS) dos mesmos produtos. Monofásicos (CST 04 e 06) ficam em zero. Não inclui crédito sobre despesas, estoque de abertura nem créditos de períodos anteriores.</p></div>
  ${R.stl.length?`<div class="card"><b>Compras com ICMS-ST: ${R.stl.length} itens, ${brl(R.stl.reduce((s,o)=>s+o.v,0))}</b><p class="muted">Medicamento comprado com ST em 2026 merece conferência com o fornecedor.</p><div class="wrap"><table style="min-width:400px"><tbody>${R.stl.slice(0,10).map(o=>`<tr><td>${esc(o.d)}</td><td>${brl(o.v)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
@@ -200,15 +364,13 @@ $('#calc').onclick=async()=>{const fv=$('#fv').files[0],fc=$('#fc').files[0],msg
  try{msg.textContent='Calculando…';const V=await lerRel(fv),C=fc?await lerRel(fc):null;[V,C].forEach(R=>R&&R.mp.forEach(o=>{if(o.c&&!CODES.has(o.k))CODES.set(o.k,o.c)}));if(OUT.length)draw();drawEst(calcEst(V,C),V,C,$('#pc').value);msg.textContent=''}catch(e){msg.textContent='Não consegui ler o relatório. Confira se é o de vendas/compras do Alpha7.'}};
 const CUSTOM=[];let ROWS=[],HEAD=[],OUT=[];
 const FIELDS=[['desc','Descrição *',/^descri/i],['ncm','NCM *',/^ncm$/i],['grupo','Grupo / Classificação',/^classifica|^grupo/i],['icms','Perfil/alíquota ICMS',/^perfil icms$|^icms/i],['cst','CST ICMS (se separado)',/^cst icms|^csosn/i],['pis','Perfil/CST PIS (ou COFINS)',/^perfil pis$|^cst pis/i],['lista','Lista PIS/COFINS (CMED)',/^lista pis|^lista cmed/i],['reg','Registro M.S. (Anvisa)',/^registro/i],['tot','Totalizador fiscal',/^totalizador/i],['rev','Revisão fiscal (UF+Regime)',/revis|uf ?\+ ?regime/i],['ativo','Princípio ativo',/^princ/i],['ean','Código de barras (EAN)',/barra|^ean|gtin/i],['cest','CEST',/^cest/i],['cod','Código interno',/^c[oó]d(?!.*barra)|^c[oó]digo$/i]];
-function nav(t){['imp','res','reg','xml','est','leg'].forEach(i=>$('#'+i).classList.toggle('hide',i!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+function nav(t){['imp','res','reg','xml','est','leg','sal','usu'].forEach(i=>$('#'+i).classList.toggle('hide',i!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>nav(b.dataset.t));
 function drawRules(){$('#rules').innerHTML=RULES.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><a href="${SRC[r[2]].u}" target="_blank" rel="noopener">${esc(SRC[r[2]].n)}</a></td><td class="muted">${esc(r[3])}</td></tr>`).join('')+CUSTOM.map(c=>`<tr><td>NCM ${esc(c.n)}: ICMS ${c.a}% (regra própria)</td><td>—</td><td>${esc(c.f||'Informada por você')}</td><td class="muted">Cadastrada manualmente</td></tr>`).join('')}
 drawRules();
 $('#cadd').onclick=()=>{const n=$('#cn').value.replace(/\D/g,''),a=num($('#ca').value);if(!n||a==null)return;CUSTOM.push({n,a,f:$('#cf').value});drawRules();['#cn','#ca','#cf'].forEach(s=>$(s).value='')};
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
- ROWS=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});HEAD=Object.keys(ROWS[0]||{});
- $('#mapgrid').innerHTML=FIELDS.map(([k,l,re])=>{const g=HEAD.find(h=>re.test(h));return `<div><label>${l}</label><select data-k="${k}"><option value="">— não informar —</option>${HEAD.map(h=>`<option ${h===g?'selected':''}>${esc(h)}</option>`).join('')}</select></div>`}).join('');
- $('#map').classList.remove('hide');$('#info').textContent=ROWS.length.toLocaleString('pt-BR')+' linhas lidas'+(BAR.size?' · lista de códigos de barras carregada':'');};
+let ARQ='';$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});ARQ=f.name;
+ ROWS=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});showMap();$('#info').textContent=ROWS.length.toLocaleString('pt-BR')+' linhas lidas'+(BAR.size?' · lista de códigos de barras carregada':'');};
 const num=v=>{if(v===''||v==null)return null;let n=parseFloat(String(v).replace('%','').replace(',','.'));if(isNaN(n))return null;return n>0&&n<1?n*100:n};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function grupo(g,ncm){const full=norm(g),pt=full.split('>').map(x=>x.trim()).filter(Boolean);if(pt.length>1&&pt[0]==='principal')pt.shift();
@@ -264,12 +426,12 @@ function cmedOk(cm,desc,ncm){if(!cm)return false;const d=norm(desc),t=' '+d.repl
 function cmedFor(e,desc,ncm){const c=cmedGet(e);return cmedOk(c,desc,ncm)?c:null}
 function cmedGet(e){const k=eanKey(e),x=k&&CMED.get(k);if(!x)return null;const o=CMED.o;return{s:o.S[x[0]],p:o.P[x[1]],t:o.T[x[2]],l:x[3],r:x[4]}}
 function cmedInfo(){const i=document.getElementById('cmedinfo');if(i)i.textContent=CMED.size?('Lista carregada: publicada em '+CMED_D+', '+CMED.size.toLocaleString('pt-BR')+' códigos de barras. Usa a coluna “Código de barras” do cadastro; se o cadastro não tiver, usa o código de barras que veio nas notas (XML) para o produto com a mesma descrição.'):'Nenhuma lista carregada.'}
-function ctx(r,m){const ncm=String(r[m.ncm]||'').replace(/\D/g,''),gCad=grupo(m.grupo?r[m.grupo]:'',ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:'')),cm=cmedFor(eanCad(r,m),r[m.desc],ncm),cmBad=(()=>{if(cm)return null;const b=m.cod&&BAR.get(codKey(r[m.cod])),L=(b?b.eans:[]).concat(m.ean&&r[m.ean]?[String(r[m.ean])]:[]);for(const x of L){const c=cmedGet(x);if(c)return{ean:x,c}}return null})();
+function ctx(r,m){const ncm=String(r[m.ncm]||'').replace(/\D/g,''),gCad=grupo(m.grupo?r[m.grupo]:'',ncm),txt=norm((r[m.desc]||'')+' '+(m.ativo?r[m.ativo]:'')),cm=cmedFor(eanCad(r,m),r[m.desc],ncm),cmBad=(()=>{if(cm)return null;const b=m.cod&&BAR.get(codKey(r[m.cod])),L=(b?b.eans:[]).concat(m.ean&&r[m.ean]?[String(r[m.ean])]:[]);for(const x of L){const c=cmedGet(x);if(c)return{ean:x,c}}return null})(),cmAlt=(()=>{if(!cm||!m.cod)return null;const b=BAR.get(codKey(r[m.cod]));if(!b)return null;for(const x of b.eans){const c=cmedGet(x);if(c&&c.s!==cm.s&&cmedOk(c,r[m.desc],ncm)&&(!!a7cm(c.s).a!==!!a7cm(cm.s).a||(c.t==='Genérico')!==(cm.t==='Genérico')))return{ean:x,c}}return null})(),atv=m.ativo?norm(r[m.ativo]):'',cmMix=!cm?'':cmAlt?'os códigos de barras deste produto levam a medicamentos da CMED com ICMS diferente ('+cm.t+' · '+cm.s+' × '+cmAlt.c.t+' · '+cmAlt.c.s+'): conferir qual é o produto':(!/;/.test(cm.s)&&a7cm(cm.s).a&&atv.split(/\+|;|\s+e\s+/).map(x=>x.trim()).filter(x=>x.length>2&&!CM_GEN.test(x)&&!/^(argin|lisin|trometam|meglum)/.test(x)).length>=2)?'o Princípio Ativo do cadastro tem mais de uma substância, mas a CMED (pelo código de barras) lista só '+cm.s+': conferir qual é o produto':'';
  let g=gCad,per,med;
  if(cm){g=cm.t==='Genérico'?'Genérico':cm.t==='Similar'?'Similar':'Referência';per=false;med=true}
  else{const sx=stInfo(ncm,'');per=/^(3303|3304|3305|3306|3307)/.test(ncm)||(g==='Perfumaria'&&!!sx&&sx.s==='stp');med=!per&&['Genérico','Referência','Similar','Medicamento'].includes(g)&&/^(3002|3003|3004|3006)/.test(ncm)}
  const A=cm?a7cm(cm.s):{a:ativo7(txt),excl:!ativo7(txt)&&A7.some(x=>x[0].test(txt))&&NAO7.test(txt),amox:/amox/.test(txt)&&!/clav/.test(txt)};
- return{ncm,g,gCad,per,med,txt,cm,A,cmBad}}
+ return{ncm,g,gCad,per,med,txt,cm,A,cmBad,cmMix}}
 function ativo7(t){const x=A7.find(a=>a[0].test(t));return x&&!NAO7.test(t)?x[1]:null}
 // Alíquotas específicas do RICMS/SP conferidas no texto oficial (art. 53, IV; art. 54, XVII e XVIII)
 function spec(n,t){
@@ -316,8 +478,9 @@ function perExp(n,t){const a=n.slice(0,4),b=n.slice(0,6);
 const MONO=/^(?!30039056|30049046)(3003|3004|3303|3304|3305|3307|34011190|34012010|96032100)/;
 const ZERO=/^3306/; // higiene bucal: alíquota zero (Lei 10.925/2004), não monofásico
 function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>{if(sev==='d'&&/^ICMS/.test(campo)&&GUARD.v){sev='v';d+=' (Aviso: '+GUARD.v+')'}if(sev==='d'&&(!s?!/^Totalizador/.test(campo):PARCIAL.has(s))){sev='v';d+=' (Aviso: a regra não foi confirmada no texto oficial completo, por isso aparece como Verificar.)'}L.push({sev,campo,a,e,d,s,fx})};
- const {ncm,g,gCad,per,med,txt,cm,A,cmBad}=ctx(r,m);const GUARD={v:''};
- if(med&&!cm)GUARD.v='o tipo do medicamento (genérico ou não) veio só da Classificação do cadastro, sem confirmação da CMED';
+ const {ncm,g,gCad,per,med,txt,cm,A,cmBad,cmMix}=ctx(r,m);const GUARD={v:''};
+ if(med&&cmMix)GUARD.v=cmMix;
+ else if(med&&!cm)GUARD.v='o tipo do medicamento (genérico ou não) veio só da Classificação do cadastro, sem confirmação da CMED';
  else if(med&&cm&&!/^300[1-6]/.test(ncm))GUARD.v='o NCM do cadastro não é de medicamento: conferir a classificação do produto';
  else if(med&&cm&&A.a&&!/;/.test(cm.s)&&/\d[\d,.]*\s*(mg|mcg|ui|g)?\s*[\/+]\s*\d/.test(txt))GUARD.v='a descrição tem duas dosagens, mas a CMED lista um só princípio ativo; se houver outro ativo fora da lista dos 7% (ex.: levocetirizina), não há o benefício';
  else if(per&&/\bkit\b|estojo|\bcombo\b/.test(txt))GUARD.v='é um kit; a alíquota depende de cada produto da composição';
@@ -340,6 +503,7 @@ function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>{if(sev==='d'&&/^ICMS
  if(cm){if(!/^300[1-6]/.test(ncm))add('v','NCM x CMED',ncm||'vazio','3001 a 3006 (medicamento)','Este código de barras está na lista CMED da Anvisa como medicamento ('+cm.t+', '+cm.s+', registro '+cm.r+'), mas o NCM do cadastro não é de medicamento. Com o NCM errado, todas as outras conferências deste produto saem erradas. O que fazer: corrigir o NCM com o contador.','cmedl');
   if(['Genérico','Referência','Similar'].includes(gCad)&&gCad!==g)add('a','Classificação x CMED',gCad,cm.t,'O Alpha7 classifica este produto como '+gCad+', mas a CMED/Anvisa diz '+cm.t+'. As conferências de alíquota usaram o tipo oficial da CMED. O que fazer: corrigir a Classificação no cadastro.','cmedl')}
  else if(ncm.length===8){const k=kwNcm(txt,ncm);if(k)add('v','NCM x descrição',ncm,k.e,k.t+' O que fazer: conferir o NCM com o contador; NCM errado muda a alíquota de ICMS e o PIS/COFINS.',null,'Conferência de classificação (descrição x NCM)')}
+ if(med&&cmMix)add('a','Código de barras x CMED',cm.s,'—','Atenção: '+cmMix+'. O que fazer: confirmar a composição e corrigir o código de barras ou o Princípio Ativo no cadastro.','cmedl');
  if(cmBad)add('a','Código de barras x CMED',cmBad.ean,'—','Um dos códigos de barras deste produto no cadastro é de um medicamento da CMED ('+cmBad.c.t+' · '+cmBad.c.s+' · '+cmBad.c.p+') que não corresponde a este produto. O validador ignorou esse código. O que fazer: corrigir o código de barras no cadastro.','cmedl');
  const sf=stFim(ncm);
  const sv=!med&&!per?stVig(ncm,m.cest?r[m.cest]:''):null;
@@ -367,7 +531,11 @@ function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>{if(sev==='d'&&/^ICMS
  if(pis&&per&&MONO.test(ncm)&&pis!=='04')add('v','CST PIS/COFINS',pis,'04','Este NCM costuma ter o PIS/COFINS pago só na indústria (Lei 10.147/2000). Com CST diferente de 04, a farmácia pode estar pagando PIS/COFINS a mais. O que fazer: confirmar com o contador e, se for o caso, usar CST 04.','mono')
  const ev=(cm?1:0)+(cu?1:0)+(sp&&icms!=null?1:0)+(med&&icms!=null?1:0)+(per&&icms!=null&&ncm.length>=6?1:0)+((med||per)&&cst?1:0)+(pis&&MONO.test(ncm)&&(med||per)?1:0);
  return{g,L,ev}}
-$('#go').onclick=()=>goRun(true);
+$('#go').onclick=async()=>{const m={};document.querySelectorAll('#mapgrid select').forEach(s=>m[s.dataset.k]=s.value);if(!m.ncm||!m.desc){alert('Indique as colunas Descrição e NCM.');return}
+ if(!sb||!ARQ){goRun(true);return}
+ if(!m.cod){if(confirm('Sem a coluna “Código interno” não dá para gravar no banco (é ela que identifica o produto). Validar só nesta tela, sem salvar?'))goRun(true);return}
+ const b=$('#go');b.disabled=true;try{const r=await salvarProdutos(m,ARQ);ARQ='';$('#file').value='';$('#info').innerHTML='<b style="color:var(--ok)">✓ Cadastro salvo:</b> '+resumoImp(r,'produtos');ROWS=dbRows();showMap();goRun(true)}
+ catch(e){alert('Não consegui gravar no banco: '+(e.message||e)+'\nNada foi perdido: corrija e importe de novo.');dbProg(null)}finally{b.disabled=false}};
 function goRun(ir){const m={};document.querySelectorAll('#mapgrid select').forEach(s=>m[s.dataset.k]=s.value);if(!m.ncm||!m.desc){alert('Indique as colunas Descrição e NCM.');return}
  OUT=[];ROWS.forEach((r,i)=>{const {g,L,ev}=check(r,m);const p=(m.cod&&r[m.cod]?r[m.cod]+' · ':'')+r[m.desc],cmx=cmedFor(eanCad(r,m),r[m.desc],String(r[m.ncm]||'').replace(/\D/g,'')),base={root:classRoot(m.grupo?r[m.grupo]:''),cmed:cmx?cmx.t+' · '+cmx.s+' · '+cmx.p:'',ean:eanCad(r,m),eanx:!(m.ean&&String(r[m.ean]??'').trim())&&!(m.cod&&BAR.has(codKey(r[m.cod])))&&!!eanCad(r,m),cod:m.cod?String(r[m.cod]??'').trim():'',desc:String(r[m.desc]??''),ncm:String(r[m.ncm]||'').replace(/\D/g,'')};if(!L.some(x=>x.sev!=='a'))OUT.push(ev?{...base,p,g,k:norm(r[m.desc]),sev:'o',campo:'Conferido',a:'—',e:'—',d:'Conferido nas regras oficiais carregadas e está de acordo.'}:{...base,p,g,k:norm(r[m.desc]),sev:'n',campo:'Sem regra',a:'—',e:'—',d:'Nenhuma regra oficial carregada se aplica a este produto (ex.: alimentos, diabéticos, fraldas). Ele NÃO foi validado. (Grupo lido: '+g+'; NCM: '+(String(r[m.ncm]||'').replace(/\D/g,'')||'vazio')+'; Perfil ICMS: '+(m.icms&&parsePerfil(r[m.icms])?'lido':'não lido')+')'});L.forEach(x=>OUT.push({...base,p,g,k:norm(r[m.desc]),...x}))});
  const cnt={};OUT.forEach(x=>{(cnt[x.root]||(cnt[x.root]=new Set())).add(x.p)});$('#fg').innerHTML='<option value="">Todas as classificações</option>'+Object.entries(cnt).sort((a,b)=>b[1].size-a[1].size).map(([g,n])=>`<option value="${esc(g)}">${esc(g)} (${n.size})</option>`).join('');ROWS.forEach(r=>{const i=cadInfo(r,m);if(i.k)CAD.set(i.k,i)});$('#cadn').textContent=CAD.size;draw();if(XRES)xmlDraw();if(ir)nav('res')};
@@ -399,10 +567,11 @@ $('#pdfd').onclick=()=>{const D=divs();if(!D.length){alert('Nenhuma divergência
  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},300)};
 $('#barf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$('#barmsg');
  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});if(!a.length)throw 0;const H=Object.keys(a[0]),h=re=>H.find(x=>re.test(norm(x).trim()));
-  const cP=h(/^codigo produto|^cod\.? produto/),cB=h(/^barra|^cod.*barra|^ean|^gtin/),cE=h(/^etiqueta/);if(!cP||(!cB&&!cE))throw 0;BAR=new Map();ETQ=new Map();let nb=0;
-  a.forEach(r=>{const k=codKey(r[cP]);if(!k)return;const o=BAR.get(k)||(BAR.set(k,{eans:[],etqs:[]}),BAR.get(k)),b=String(r[cB]??'').replace(/\D/g,''),t=codKey(r[cE]);if(b.length>=8&&!o.eans.includes(b)){o.eans.push(b);nb++}if(t){o.etqs.push(t);ETQ.set(t,k)}});
-  const ok=[...BAR.values()].filter(o=>o.eans.some(x=>cmedGet(x))).length;
-  msg.innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras carregada:</b> '+BAR.size.toLocaleString('pt-BR')+' produtos, '+nb.toLocaleString('pt-BR')+' códigos de barras, '+ETQ.size.toLocaleString('pt-BR')+' etiquetas ('+ok.toLocaleString('pt-BR')+' produtos encontrados na CMED). '+(ROWS.length&&OUT.length?'<b>Cadastro revalidado com os códigos de barras.</b>':'<b>Agora clique em “Validar produtos”: a validação usa as duas planilhas.</b>');
+  const cP=h(/^codigo produto|^cod\.? produto/),cB=h(/^barra|^cod.*barra|^ean|^gtin/),cE=h(/^etiqueta/);if(!cP||(!cB&&!cE))throw 0;
+  let rs=null;if(sb){msg.textContent='Gravando no banco…';try{rs=await salvarBarras(a,f.name,H)}catch(x){msg.innerHTML='<b style="color:var(--bad)">Não consegui gravar no banco:</b> '+esc(x.message||String(x))+'. Nada foi perdido: importe de novo.';dbProg(null);e.target.value='';return}}
+  else{BARDB=new Map();a.forEach((r,i)=>{const cp=sv(r[cP]);if(cp)BARDB.set(i,{codigo_produto:cp,etiqueta:cE?sv(r[cE]):'',barra:String(r[cB]??'').replace(/\D/g,'')})})}
+  const nb=buildBar();e.target.value='';
+  msg.innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras '+(rs?'salva no banco':'carregada')+':</b> '+barMsg(nb)+'.'+(rs?' Nesta importação: '+resumoImp(rs,'códigos')+'.':'')+' '+(ROWS.length&&OUT.length?'<b>Cadastro revalidado com os códigos de barras.</b>':'<b>Agora clique em “Validar produtos”: a validação usa as duas planilhas.</b>');
   if(ROWS.length&&OUT.length)goRun(false);$('#info').textContent=(ROWS.length?ROWS.length.toLocaleString('pt-BR')+' linhas lidas':'')+' · lista de códigos de barras carregada'}
  catch(x){msg.textContent='Não consegui ler essa lista. Ela precisa ter as colunas “Codigo Produto” e “Barra” (ou “Etiqueta”).'}};
 $('#cmedf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const msg=$('#cmedmsg');msg.textContent='Lendo a lista…';
@@ -457,8 +626,8 @@ function regraBase(i,dt){const ncm=i.ncm,t=norm(i.desc),cm=cmedFor(i.ean,i.desc,
  if(/^(40|41|50)$/.test(i.cst)){const r0=regraData({...i,cst:''},dt);if(r0&&!r0.st)return{...r0,conf:'v',mot:'A nota saiu isenta (CST '+i.cst+'). Sem isenção, seria: '+r0.mot+' Pode existir isenção específica (ex.: medicamentos para câncer, Convênio ICMS 162/94) que não foi conferida: confirmar com a contabilidade.'};return r0}
  const sp=spec(ncm,t+' '+(cm?norm(cm.s):''));if(sp)return{aliq:sp.e,cheia:sp.e,mot:sp.t,src:sp.src,conf:sp.s};
  if(isMed&&/^300[2-4]/.test(ncm)||cm){let tipo=cm?(cm.t==='Genérico'?'Genérico':'Outro'):cad?(cad.g==='Genérico'?'Genérico':['Referência','Similar'].includes(cad.g)?'Outro':null):null;
-  const A=cm?a7cm(cm.s):{a:ativo7(t),excl:false},dup=!!cm&&!/;/.test(cm.s)&&/\d[\d,.]*\s*(mg|mcg|ui|g)?\s*[\/+]\s*\d/.test(t),fora=!!cm&&!/^300[1-6]/.test(ncm)&&!/\d\s?(mg|mcg|ui)\b|\b(cp|cps|caps|comp|com|drg|amp|xpe|xarope|sol|gts|gotas|inj|susp|crm|pom)\b/.test(t),fonte=cm?'CMED: '+cm.t+' · '+cm.s:cad?'Classificação do cadastro: '+cad.g:'tipo não identificado';
-  let ch=tipo==='Genérico'?12:tipo==='Outro'?18:null,conf=cm?'d':'v';
+  const A=cm?a7cm(cm.s):{a:ativo7(t),excl:false},dup=!!cm&&!/;/.test(cm.s)&&/\d[\d,.]*\s*(mg|mcg|ui|g)?\s*[\/+]\s*\d/.test(t),fora=!!cm&&!/^300[1-6]/.test(ncm)&&!/\d\s?(mg|mcg|ui)\b|\b(cp|cps|caps|comp|com|drg|amp|xpe|xarope|sol|gts|gotas|inj|susp|crm|pom)\b/.test(t),fonte=(cm?'CMED: '+cm.t+' · '+cm.s:cad?'Classificação do cadastro: '+cad.g:'tipo não identificado')+(cm&&cad&&cad.cmMix?'. Atenção: '+cad.cmMix:'');
+  let ch=tipo==='Genérico'?12:tipo==='Outro'?18:null,conf=cm&&!(cad&&cad.cmMix)?'d':'v';
   if(ch==null){if(i.p===12||i.p===18){ch=i.p;conf='v'}else{ch=18;conf='v'}}
   if(A.a&&dt<=DT_FIM7)return{aliq:7,cheia:ch,mot:'Medicamento com carga de 7% ('+A.a+', Anexo II, art. 3º, XXIV). '+fonte+'.'+(cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento.':'')+(dup?' Atenção: a descrição tem duas dosagens, mas a CMED lista um só princípio ativo; se houver outro ativo fora da lista (ex.: levocetirizina), não há o benefício. Conferir a composição.':''),src:'b7',conf:cm&&!dup&&!fora?conf:'v'};
   const nx=cm&&!/^300[1-6]/.test(ncm)?' Atenção: o NCM da nota ('+ncm+') não é de medicamento; corrigir no cadastro.'+(fora?' Pela descrição não dá para ter certeza de que o produto é medicamento (pode ser cosmético registrado): conferir a classificação.':''):'';if(fora)conf='v';if(A.amox&&/clav/.test(t)&&!/;/.test(cm?cm.s:'')){conf='v'}
@@ -498,8 +667,8 @@ function xmlDraw(){const R=calcXml(),lj=$('#xl').value,ms=$('#xm').value,st=$('#
  const LL=R.L.filter(f),T=LL.reduce((s,x)=>{for(const k of['notas','v','cob','dev','mais','menos','vsem','pcMais','pcMenos','vv'])s[k]=(s[k]||0)+x[k];return s},{});
  $('#xres').classList.remove('hide');
  $('#xstats').innerHTML=[['Vendas',brl(T.v||0),''],['ICMS cobrado nas notas',brl(T.cob||0),''],['ICMS devido pela lei',brl(T.dev||0),''],['ICMS pago a mais',brl(T.mais||0),'g'],['ICMS pago a menos',brl(T.menos||0),'r'],['Saldo ICMS (a mais − a menos)',brl((T.mais||0)-(T.menos||0)),(T.mais||0)>=(T.menos||0)?'g':'r'],['Diferenças a verificar',brl(T.vv||0),'w'],['PIS/COFINS pago a mais (a confirmar)',brl(T.pcMais||0),'w'],['Vendas sem regra de ICMS conferida',brl(T.vsem||0),'']].map(c=>`<div class="stat ${c[2]}"><b style="font-size:20px">${c[1]}</b><span>${c[0]}</span></div>`).join('');
- $('#xlj').innerHTML=LL.map(x=>`<tr><td>${esc(lojaNome(x.cnpj))}</td><td>${x.mes.split('-').reverse().join('/')}</td><td>${x.notas}</td><td>${brl(x.v)}</td><td>${brl(x.cob)}</td><td>${brl(x.dev)}</td><td style="color:var(--ok)">${brl(x.mais)}</td><td style="color:var(--primary)">${brl(x.menos)}</td><td>${brl(x.vv)}</td><td>${brl(x.pcMais)}</td></tr>`).join('')+(LL.length?`<tr style="font-weight:700;background:var(--soft)"><td>TOTAL</td><td>${LL.length>1?LL.length+' linhas':''}</td><td>${T.notas}</td><td>${brl(T.v)}</td><td>${brl(T.cob)}</td><td>${brl(T.dev)}</td><td style="color:var(--ok)">${brl(T.mais)}</td><td style="color:var(--primary)">${brl(T.menos)}</td><td>${brl(T.vv)}</td><td>${brl(T.pcMais)}</td></tr>`:'');
- const MM=motivoResumo(R.P.filter(x=>f(x)&&x.sit!=='Correto'));$('#xmot').innerHTML=MM.map(o=>`<tr><td>${esc(o.k)}</td><td>${o.n}</td><td style="color:var(--ok)">${brl(o.mais)}</td><td style="color:var(--primary)">${brl(o.menos)}</td><td style="color:var(--warn)">${brl(o.vv)}</td></tr>`).join('');
+ $('#xlj').innerHTML=LL.map(x=>`<tr><td>${esc(lojaNome(x.cnpj))}</td><td>${x.mes.split('-').reverse().join('/')}</td><td>${x.notas}</td><td>${brl(x.v)}</td><td>${brl(x.cob)}</td><td>${brl(x.dev)}</td><td style="color:var(--ok)">${brl(x.mais)}</td><td style="color:var(--bad)">${brl(x.menos)}</td><td>${brl(x.vv)}</td><td>${brl(x.pcMais)}</td></tr>`).join('')+(LL.length?`<tr style="font-weight:700;background:color-mix(in oklab,var(--accent) 60%,transparent)"><td>TOTAL</td><td>${LL.length>1?LL.length+' linhas':''}</td><td>${T.notas}</td><td>${brl(T.v)}</td><td>${brl(T.cob)}</td><td>${brl(T.dev)}</td><td style="color:var(--ok)">${brl(T.mais)}</td><td style="color:var(--bad)">${brl(T.menos)}</td><td>${brl(T.vv)}</td><td>${brl(T.pcMais)}</td></tr>`:'');
+ const MM=motivoResumo(R.P.filter(x=>f(x)&&x.sit!=='Correto'));$('#xmot').innerHTML=MM.map(o=>`<tr><td>${esc(o.k)}</td><td>${o.n}</td><td style="color:var(--ok)">${brl(o.mais)}</td><td style="color:var(--bad)">${brl(o.menos)}</td><td style="color:var(--warn)">${brl(o.vv)}</td></tr>`).join('');
  const PP=R.P.filter(x=>f(x)&&x.sit!=='Correto'&&(!st||x.sit===st)).sort((a,b)=>Math.abs(b.cob-b.dev)+Math.abs(b.pcd)-Math.abs(a.cob-a.dev)-Math.abs(a.pcd));
  $('#xpn').textContent=PP.length+' linhas'+(PP.length>300?' (mostrando as 300 maiores; o Excel traz todas)':'');
  $('#xpr').innerHTML=PP.slice(0,300).map(x=>`<tr><td class="muted">${esc(lojaNome(x.cnpj).split(' · ')[0])} · ${x.mes.slice(5)}/${x.mes.slice(0,4)}</td><td>${esc(x.ean||'—')}</td><td>${esc(x.desc)}<br><small class="muted">NCM ${esc(x.ncm)} · ${x.q} un.</small></td><td>CST ${esc(x.cst)}${x.p?' · '+x.p+'%':''}${x.red?' (red. '+x.red+'%)':''}<br><small class="muted">ICMS ${brl(x.cob)}</small></td><td>${x.r?(x.r.st?'Subst. tributária':x.r.aliq+'%'):'—'}<br><small class="muted">ICMS ${brl(x.dev)}</small></td><td>${brl(x.v)}</td><td><b>${esc(x.sit)}</b><br>${brl(x.cob-x.dev)}</td><td>${x.r?esc(x.r.mot):'Sem regra de ICMS conferida para este produto.'}${x.pcd?'<br><b>PIS/COFINS:</b> CST '+esc(x.pis)+' na nota; '+esc(x.rp.mot)+' Diferença '+brl(x.pcd)+' (a confirmar).':''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Nada neste filtro.</td></tr>'}
@@ -511,7 +680,7 @@ function xmlSelects(){const ls=[...new Set(XRES.L.map(x=>x.cnpj))].sort(),ms=[..
 $('#xf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const msg=$('#xmsg');let n=0,err=0;const td=new TextDecoder();
  const one=async(nm,u8)=>{if(/\.zip$/i.test(nm)){await unzipEach(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),one);return}if(!/\.xml$/i.test(nm))return;try{lerXml(td.decode(u8));n++}catch(x){err++}if(n%500===0){msg.textContent='Lendo… '+n+' arquivos';await new Promise(r=>setTimeout(r))}};
  msg.textContent='Lendo…';try{for(const f of fs){XFILES++;await one(f.name,new Uint8Array(await f.arrayBuffer()))}}catch(x){msg.textContent='Não consegui ler um dos arquivos ('+x.message+'). Envie .zip ou .xml.';return}
- const reval=ROWS.length&&OUT.length;if(reval)goRun(false);calcXml();xmlSelects();xmlDraw();msg.textContent=(reval?'Cadastro revalidado com os códigos de barras das notas. ':'')+n+' arquivos lidos agora'+(err?', '+err+' com erro':'')+'. Total carregado: '+XN.size+' notas, '+XC.size+' cancelamentos (excluídos: '+XRES.canc+').'+(CAD.size?'':' Dica: valide o cadastro antes para usar a Classificação quando o produto não estiver na CMED.');e.target.value=''};
+ const reval=ROWS.length&&OUT.length;if(reval)goRun(false);calcXml();xmlSelects();xmlDraw();salvarResultados();msg.textContent=(reval?'Cadastro revalidado com os códigos de barras das notas. ':'')+n+' arquivos lidos agora'+(err?', '+err+' com erro':'')+'. Total carregado: '+XN.size+' notas, '+XC.size+' cancelamentos (excluídos: '+XRES.canc+').'+(CAD.size?'':' Dica: valide o cadastro antes para usar a Classificação quando o produto não estiver na CMED.');e.target.value=''};
 $('#xclr').onclick=()=>{XN=new Map();XC=new Set();XRES=null;$('#xres').classList.add('hide');$('#xmsg').textContent='Dados de vendas apagados.'};
 ['#xl','#xm','#xs'].forEach(s=>$(s).onchange=()=>XRES&&xmlDraw());
 $('#xexp').onclick=()=>{if(!XRES)return;const wb=XLSX.utils.book_new(),lj=$('#xl').value,ms=$('#xm').value,LL=XRES.L.filter(x=>(!lj||x.cnpj===lj)&&(!ms||x.mes===ms));
@@ -532,4 +701,97 @@ $('#xpdf').onclick=()=>{if(!XRES)return;const lj=$('#xl').value,ms=$('#xm').valu
  <h2>Maiores diferenças por produto (${RR.length}${RR.length===150?' maiores; lista completa no Excel':''})</h2><table><thead><tr><th>Loja / mês</th><th>Cód. Barras</th><th>Produto</th><th>Na nota</th><th>Pela lei</th><th class="n">Vendido</th><th class="n">Diferença</th><th>Motivo e base legal</th></tr></thead><tbody>${RR.map(r=>`<tr><td>${esc(r.Loja.split(' · ')[0])} · ${r.Mês}</td><td class="ean">${esc(r['Cód. Barras']||'—')}</td><td>${esc(r.Produto)}<br><small>NCM ${esc(r.NCM)}</small></td><td>CST ${esc(r['CST na nota'])}${r['Alíquota na nota']?' · '+r['Alíquota na nota']+'%':''}</td><td>${esc(r['Regra na data'])}</td><td class="n">${brl(r['Valor vendido'])}</td><td class="n"><b style="color:${r.Situação==='Pago a mais'?'#15803d':'#D5022D'}">${brl(r['Diferença ICMS (cobrado − devido)'])}</b><br>${esc(r.Situação)}</td><td>${esc(r.Motivo)}<br><small>${esc(r['Base legal'])}</small></td></tr>`).join('')}</tbody></table>
  <p class="sub" style="margin-top:10px">Estimativa a partir dos XMLs autorizados (cancelados excluídos). Diferença positiva = pago a mais; negativa = pago a menos. Valores “a verificar” e de PIS/COFINS precisam de confirmação da contabilidade. Não inclui o crédito do estoque com substituição tributária (Portaria CAT 28/2020).</p></body></html>`;
  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);fr.contentDocument.open();fr.contentDocument.write(html);fr.contentDocument.close();setTimeout(()=>{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),60000)},300)};
+// ================= Login e banco de dados (Supabase) =================
+// A chave abaixo é a pública (publishable): só funciona com login, e as regras de segurança do banco (RLS) bloqueiam quem não está cadastrado e ativo.
+const SB_URL='https://kwbwxmjbmmfxubsnyqvi.supabase.co',SB_KEY='sb_publishable_ek2osC8Sgs9CuI19crinEA_celPphC0';
+let sb=null,PERFIL=null,PROD=new Map(),BARDB=new Map(),SALVOS=[],SALITENS=[];
+const fmtN=n=>Number(n||0).toLocaleString('pt-BR'),fmtDT=s=>s?new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'';
+// Campos fixos do produto no banco: [coluna do banco, nome da coluna na planilha, campo do validador]
+const DBF=[['codigo','Código','cod'],['descricao','Descrição','desc'],['ncm','NCM','ncm'],['cest','CEST','cest'],['classificacao','Classificação','grupo'],['perfil_icms','Perfil ICMS','icms'],['perfil_pis','Perfil PIS','pis'],['lista_pis','Lista PIS/COFINS','lista'],['registro_ms','Registro M.S.','reg'],['totalizador','Totalizador Fiscal','tot'],['revisao_fiscal','UF + Regime Trib. Revisão Fiscal','rev'],['principio_ativo','Princípio Ativo','ativo']];
+const DADOS=[['cst','CST ICMS'],['ean','Código de Barras'],['fabricante','Fabricante']];
+const sv=v=>v==null?'':String(v).trim();
+function dbRows(){const o=[];PROD.forEach(p=>{const r={};DBF.forEach(([c,h])=>r[h]=p[c]??'');r['Status']=p.status??'';DADOS.forEach(([k,h])=>{if(p.dados&&p.dados[k]!=null&&p.dados[k]!=='')r[h]=p.dados[k]});o.push(r)});
+ const H=new Set();o.forEach(r=>Object.keys(r).forEach(k=>H.add(k)));o.forEach(r=>H.forEach(h=>{if(!(h in r))r[h]=''}));return o}
+function showMap(){HEAD=Object.keys(ROWS[0]||{});
+ $('#mapgrid').innerHTML=FIELDS.map(([k,l,re])=>{const g=HEAD.find(h=>re.test(h));return `<div><label>${l}</label><select data-k="${k}"><option value="">— não informar —</option>${HEAD.map(h=>`<option ${h===g?'selected':''}>${esc(h)}</option>`).join('')}</select></div>`}).join('');
+ $('#map').classList.remove('hide')}
+function dbProg(f,t){const p=$('#dbprog');if(f==null){p.classList.add('hide');return}p.classList.remove('hide');p.firstElementChild.style.width=Math.round(f*100)+'%';if(t)$('#dbinfo').textContent=t}
+async function fetchAll(table,cols,order,onp){const c=await sb.from(table).select(order,{count:'exact',head:true});if(c.error)throw c.error;
+ const P=1000,pages=Math.ceil((c.count||0)/P),out=new Array(pages);let i=0,done=0;
+ const worker=async()=>{while(i<pages){const p=i++;const r=await sb.from(table).select(cols).order(order).range(p*P,p*P+P-1);if(r.error)throw r.error;out[p]=r.data;done++;onp&&onp(done/pages)}};
+ await Promise.all(Array.from({length:Math.min(6,pages)},worker));return out.flat()}
+function buildBar(){BAR=new Map();ETQ=new Map();let nb=0;BARDB.forEach(r=>{const k=codKey(r.codigo_produto);if(!k)return;const o=BAR.get(k)||(BAR.set(k,{eans:[],etqs:[]}),BAR.get(k)),b=String(r.barra??'').replace(/\D/g,''),t=codKey(r.etiqueta);if(b.length>=8&&!o.eans.includes(b)){o.eans.push(b);nb++}if(t){o.etqs.push(t);ETQ.set(t,k)}});BAR.forEach(o=>o.eans.sort());return nb}
+function barMsg(nb){const ok=[...BAR.values()].filter(o=>o.eans.some(x=>cmedGet(x))).length;return fmtN(BAR.size)+' produtos, '+fmtN(nb)+' códigos de barras, '+fmtN(ETQ.size)+' etiquetas ('+fmtN(ok)+' produtos encontrados na CMED)'}
+function dbInfo(){$('#dbinfo').innerHTML='Salvos no banco: <b>'+fmtN(PROD.size)+'</b> produtos e <b>'+fmtN(BARDB.size)+'</b> códigos de barras/etiquetas. '+(PROD.size?'Ao entrar, o validador já carrega e valida esse cadastro. Para atualizar, importe as planilhas de novo: só o que mudou é gravado.':'Importe as duas planilhas do Alpha7 abaixo para gravar o cadastro.');
+ $('#dbpt').textContent='Banco conectado · '+fmtN(PROD.size)+' produtos'}
+async function carregarBanco(){dbProg(0,'Carregando o cadastro salvo…');
+ const bars=await fetchAll('codigos_barras','id,codigo_produto,etiqueta,barra,descricao,status','id',f=>dbProg(f*.6,'Carregando códigos de barras… '+Math.round(f*100)+'%'));
+ BARDB=new Map(bars.map(r=>[r.id,r]));const nb=buildBar();if(BARDB.size)$('#barmsg').innerHTML='<b style="color:var(--ok)">✓ Lista de códigos de barras do banco:</b> '+barMsg(nb)+'.';
+ const ps=await fetchAll('produtos','codigo,descricao,ncm,cest,classificacao,perfil_icms,perfil_pis,lista_pis,registro_ms,totalizador,revisao_fiscal,principio_ativo,status,dados','codigo',f=>dbProg(.6+f*.4,'Carregando produtos… '+Math.round(f*100)+'%'));
+ PROD=new Map(ps.map(r=>[r.codigo,r]));dbProg(null);dbInfo();
+ if(PROD.size){ROWS=dbRows();showMap();$('#info').textContent=fmtN(ROWS.length)+' produtos do banco';await new Promise(r=>setTimeout(r,30));goRun(false)}
+ carregarHist()}
+async function carregarHist(){const r=await sb.from('produtos_historico').select('codigo,campo,valor_antigo,valor_novo,alterado_em').order('id',{ascending:false}).range(0,199);if(r.error||!r.data.length){$('#dbhist').classList.add('hide');return}
+ const NM={descricao:'Descrição',ncm:'NCM',cest:'CEST',classificacao:'Classificação',perfil_icms:'Perfil ICMS',perfil_pis:'Perfil PIS',lista_pis:'Lista PIS/COFINS',registro_ms:'Registro M.S.',totalizador:'Totalizador',revisao_fiscal:'Revisão fiscal',principio_ativo:'Princípio ativo',status:'Status'};
+ $('#dbhist').classList.remove('hide');$('#dbhtb').innerHTML=r.data.map(h=>{const p=PROD.get(h.codigo);return`<tr><td class="muted">${fmtDT(h.alterado_em)}</td><td>${esc(h.codigo)}${p?' · '+esc(p.descricao):''}</td><td>${esc(NM[h.campo]||h.campo)}</td><td>${esc(h.valor_antigo||'—')}</td><td><b>${esc(h.valor_novo||'—')}</b></td></tr>`}).join('')}
+// Grava em lotes só as linhas novas ou alteradas; o banco guarda o histórico de cada campo que mudou.
+async function gravarLotes(tipo,arquivo,linhas,total,rpc,tam){const imp=await sb.from('importacoes').insert({tipo,arquivo}).select('id').single();if(imp.error)throw imp.error;
+ let n=0,a=0;for(let i=0;i<linhas.length;i+=tam){const r=await sb.rpc(rpc,{p_importacao:imp.data.id,p_linhas:linhas.slice(i,i+tam)});if(r.error)throw r.error;n+=r.data.novos;a+=r.data.alterados;dbProg(Math.min(1,(i+tam)/linhas.length),'Gravando no banco… '+fmtN(Math.min(i+tam,linhas.length))+' de '+fmtN(linhas.length)+' linhas novas/alteradas')}
+ await sb.from('importacoes').update({linhas:total,novos:n,alterados:a,inalterados:total-n-a}).eq('id',imp.data.id);dbProg(null);return{n,a,i:total-n-a}}
+const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+async function salvarProdutos(m,arquivo){const L=[];let tot=0;
+ ROWS.forEach(r=>{const codigo=sv(r[m.cod]);if(!codigo)return;tot++;const old=PROD.get(codigo),rec=old?{...old,dados:{...(old.dados||{})}}:{codigo,dados:{}};
+  DBF.forEach(([c,,k])=>{if(c!=='codigo'&&m[k])rec[c]=sv(r[m[k]])});const st=HEAD.find(h=>/^status$/i.test(h));if(st)rec.status=sv(r[st]);
+  if(m.cst)rec.dados.cst=sv(r[m.cst]);if(m.ean)rec.dados.ean=sv(r[m.ean]);const fb=HEAD.find(h=>/^fabricante/i.test(h));if(fb)rec.dados.fabricante=sv(r[fb]);
+  const ks=['descricao','ncm','cest','classificacao','perfil_icms','perfil_pis','lista_pis','registro_ms','totalizador','revisao_fiscal','principio_ativo','status'];ks.forEach(k=>{if(rec[k]==null)rec[k]=''});
+  if(!old||ks.some(k=>sv(old[k])!==sv(rec[k]))||!igual(old.dados||{},rec.dados)){L.push(rec)}PROD.set(codigo,rec)});
+ const r=await gravarLotes('produtos',arquivo,L,tot,'importar_produtos',500);dbInfo();carregarHist();return r}
+async function salvarBarras(a,arquivo,H){const h=re=>H.find(x=>re.test(norm(x).trim())),cI=h(/^codigo$/),cP=h(/^codigo produto|^cod\.? produto/),cB=h(/^barra|^cod.*barra|^ean|^gtin/),cE=h(/^etiqueta/),cD=h(/^descri/),cS=h(/^status/);
+ const L=[];let tot=0;a.forEach(r=>{const cp=sv(r[cP]);if(!cp)return;const rec={codigo_produto:cp,etiqueta:cE?sv(r[cE]):'',barra:cB?String(r[cB]??'').replace(/\D/g,''):'',descricao:cD?sv(r[cD]):'',status:cS?sv(r[cS]):''};
+  rec.id=cI&&sv(r[cI])?sv(r[cI]):[cp,rec.barra,rec.etiqueta].join('|');tot++;const old=BARDB.get(rec.id);
+  if(!old||['codigo_produto','etiqueta','barra','descricao','status'].some(k=>sv(old[k])!==rec[k]))L.push(rec);BARDB.set(rec.id,rec)});
+ const r=await gravarLotes('barras',arquivo,L,tot,'importar_barras',2000);dbInfo();return r}
+const resumoImp=(r,o)=>{const pl=(n,s,p)=>fmtN(n)+' '+(n===1?s:p);return o==='produtos'?pl(r.n,'produto novo','produtos novos')+', '+pl(r.a,'alterado','alterados')+', '+pl(r.i,'sem mudança','sem mudança'):pl(r.n,'código novo','códigos novos')+', '+pl(r.a,'alterado','alterados')+', '+pl(r.i,'sem mudança','sem mudança')};
+// Resultado das vendas: guarda só os números por loja/mês e as linhas com diferença (os XMLs não vão para o banco).
+async function salvarResultados(){if(!sb||!XRES)return;const el=$('#xsave');el.textContent=' Salvando o resultado no banco…';
+ try{for(const l of XRES.L){const v=await sb.from('resultados_vendas').upsert({loja_cnpj:l.cnpj,mes:l.mes,notas:l.notas,vendas:+l.v.toFixed(2),icms_cobrado:+l.cob.toFixed(2),icms_devido:+l.dev.toFixed(2),pago_mais:+l.mais.toFixed(2),pago_menos:+l.menos.toFixed(2),verificar:+l.vv.toFixed(2),pis_mais:+l.pcMais.toFixed(2),sem_regra:+l.vsem.toFixed(2),gerado_em:new Date().toISOString()},{onConflict:'loja_cnpj,mes'}).select('id').single();if(v.error)throw v.error;
+  const id=v.data.id;let d=await sb.from('resultados_itens').delete().eq('resultado_id',id);if(d.error)throw d.error;
+  const its=XRES.P.filter(x=>x.cnpj===l.cnpj&&x.mes===l.mes&&x.sit!=='Correto').map(x=>({resultado_id:id,situacao:x.sit,motivo_resumo:motivoCat(x),ean:x.ean||'',codigo:x.cod||'',descricao:x.desc,ncm:x.ncm,cest:x.cest||'',quantidade:+(+x.q).toFixed(3),valor:+x.v.toFixed(2),cst_nota:x.cst,aliquota_nota:x.p||0,regra:x.r?(x.r.st?'Substituição tributária':x.r.aliq+'%'):'',icms_cobrado:+x.cob.toFixed(2),icms_devido:+x.dev.toFixed(2),diferenca:+(x.cob-x.dev).toFixed(2),motivo:(x.r?x.r.mot:'Sem regra de ICMS conferida.')+(x.pcd?' PIS/COFINS: CST '+x.pis+' na nota; '+x.rp.mot+' Diferença '+brl(x.pcd)+' (a confirmar).':''),base_legal:x.r&&SRC[x.r.src]?SRC[x.r.src].n:''}));
+  for(let i=0;i<its.length;i+=1000){const r=await sb.from('resultados_itens').insert(its.slice(i,i+1000));if(r.error)throw r.error}}
+  el.innerHTML=' <b style="color:var(--ok)">✓ Resultado salvo no banco</b> ('+XRES.L.length+' loja/mês). Veja em “Resultados salvos”.';carregarSalvos()}
+ catch(e){el.innerHTML=' <b style="color:var(--bad)">Não consegui salvar o resultado no banco:</b> '+esc(e.message||String(e))}}
+async function carregarSalvos(){const r=await sb.from('resultados_vendas').select('*').order('mes',{ascending:false}).order('loja_cnpj');if(r.error){$('#saltb').innerHTML='<tr><td colspan="11" class="empty">Não consegui ler: '+esc(r.error.message)+'</td></tr>';return}
+ SALVOS=r.data;$('#saltb').innerHTML=SALVOS.map((x,i)=>`<tr><td>${esc(lojaNome(x.loja_cnpj))}</td><td>${x.mes.slice(5)}/${x.mes.slice(0,4)}</td><td>${fmtN(x.notas)}</td><td>${brl(+x.vendas)}</td><td>${brl(+x.icms_cobrado)}</td><td>${brl(+x.icms_devido)}</td><td style="color:var(--ok)">${brl(+x.pago_mais)}</td><td style="color:var(--bad)">${brl(+x.pago_menos)}</td><td style="color:var(--warn)">${brl(+x.verificar)}</td><td class="muted">${fmtDT(x.gerado_em)}</td><td><button class="b" data-i="${i}" style="height:2rem">Ver itens</button></td></tr>`).join('')||'<tr><td colspan="11" class="empty">Nenhum resultado salvo ainda. Carregue os XMLs em “Vendas (XML)”: o resultado é salvo automaticamente.</td></tr>';
+ $('#saltb').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>verSalvo(SALVOS[+b.dataset.i]))}
+async function verSalvo(x){$('#salit').classList.remove('hide');$('#salt').textContent=lojaNome(x.loja_cnpj)+' · '+x.mes.slice(5)+'/'+x.mes.slice(0,4)+' · carregando…';
+ const c=await sb.from('resultados_itens').select('id',{count:'exact',head:true}).eq('resultado_id',x.id);const out=[];for(let p=0;p<Math.ceil((c.count||0)/1000);p++){const r=await sb.from('resultados_itens').select('*').eq('resultado_id',x.id).order('id').range(p*1000,p*1000+999);if(r.error)break;out.push(...r.data)}
+ const ord={'Pago a menos':0,'Pago a mais':1,'Verificar':2,'Sem regra de ICMS':3};SALITENS=out.sort((a,b)=>(ord[a.situacao]??9)-(ord[b.situacao]??9)||Math.abs(b.diferenca)-Math.abs(a.diferenca));SALITENS.ref=x;
+ $('#salt').textContent=lojaNome(x.loja_cnpj)+' · '+x.mes.slice(5)+'/'+x.mes.slice(0,4)+' · '+fmtN(out.length)+' linhas'+(out.length>500?' (na tela, as 500 primeiras; o Excel traz todas)':'');
+ const cor={'Pago a mais':'var(--ok)','Pago a menos':'var(--bad)','Verificar':'var(--warn)'};
+ $('#salib').innerHTML=SALITENS.slice(0,500).map(i=>`<tr><td><b style="color:${cor[i.situacao]||'inherit'}">${esc(i.situacao)}</b></td><td>${esc(i.ean||'—')}</td><td>${esc(i.descricao)}<br><small class="muted">NCM ${esc(i.ncm)} · ${+i.quantidade} un.</small></td><td>CST ${esc(i.cst_nota)}${+i.aliquota_nota?' · '+(+i.aliquota_nota)+'%':''}<br><small class="muted">ICMS ${brl(+i.icms_cobrado)}</small></td><td>${esc(i.regra||'—')}<br><small class="muted">ICMS ${brl(+i.icms_devido)}</small></td><td>${brl(+i.valor)}</td><td>${brl(+i.diferenca)}</td><td>${esc(i.motivo)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Nenhuma diferença neste mês.</td></tr>';$('#salit').scrollIntoView({behavior:'smooth'})}
+$('#salexp').onclick=()=>{if(!SALITENS.length)return;const x=SALITENS.ref,wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(SALITENS.map(i=>({Loja:lojaNome(x.loja_cnpj),Mês:x.mes.slice(5)+'/'+x.mes.slice(0,4),Situação:i.situacao,'Cód. Barras':i.ean,'Código interno':i.codigo,Produto:i.descricao,NCM:i.ncm,CEST:i.cest,Quantidade:+i.quantidade,'Valor vendido':+i.valor,'CST na nota':i.cst_nota,'Alíquota na nota':+i.aliquota_nota,'ICMS cobrado':+i.icms_cobrado,'Regra':i.regra,'ICMS devido':+i.icms_devido,'Diferença ICMS (cobrado − devido)':+i.diferenca,'De onde vem':i.motivo_resumo,Motivo:i.motivo,'Base legal':i.base_legal})));
+ const fill={'Pago a mais':'DCFCE7','Pago a menos':'FEE2E2','Verificar':'FEF3C7'};SALITENS.forEach((i,k)=>{const f=fill[i.situacao];if(!f)return;for(let c=0;c<19;c++){const ref=XLSX.utils.encode_cell({r:k+1,c});if(ws[ref])ws[ref].s={fill:{fgColor:{rgb:f}}}}});
+ ws['!cols']=[{wch:26},{wch:8},{wch:14},{wch:15},{wch:12},{wch:40},{wch:10},{wch:10},{wch:9},{wch:12},{wch:8},{wch:8},{wch:12},{wch:14},{wch:12},{wch:14},{wch:34},{wch:60},{wch:30}];XLSX.utils.book_append_sheet(wb,ws,'Diferenças');XLSX.writeFile(wb,'resultado-salvo-'+(LOJAS[x.loja_cnpj]?LOJAS[x.loja_cnpj][0]:x.loja_cnpj)+'-'+x.mes+'.xlsx')};
+async function carregarUsuarios(){const r=await sb.from('perfis').select('*').order('criado_em');if(r.error)return;
+ $('#usutb').innerHTML=r.data.map(u=>`<tr><td>${esc(u.nome||'')}</td><td>${esc(u.email||'')}</td><td><select data-u="${u.id}" data-c="papel" ${u.id===PERFIL.id?'disabled':''} style="height:2rem;width:auto"><option value="usuario" ${u.papel==='usuario'?'selected':''}>Usuário</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option></select></td><td><select data-u="${u.id}" data-c="ativo" ${u.id===PERFIL.id?'disabled':''} style="height:2rem;width:auto"><option value="true" ${u.ativo?'selected':''}>Liberado</option><option value="false" ${u.ativo?'':'selected'}>Bloqueado</option></select></td><td class="muted">${fmtDT(u.criado_em)}</td></tr>`).join('');
+ $('#usutb').querySelectorAll('select').forEach(s=>s.onchange=async()=>{const v=s.dataset.c==='ativo'?s.value==='true':s.value,r=await sb.from('perfis').update({[s.dataset.c]:v}).eq('id',s.dataset.u);if(r.error)alert('Não consegui alterar: '+r.error.message)})}
+// ---------- Login ----------
+function telaLogin(msg){$('#boot').classList.add('hide');$('#app').classList.add('hide');$('#login').classList.remove('hide');if(msg){$('#lerr').textContent=msg;$('#lerr').classList.remove('hide')}setTimeout(()=>$('#lmail').focus(),50)}
+async function entrar(user){const r=await sb.from('perfis').select('*').eq('id',user.id).maybeSingle();
+ if(r.error||!r.data||!r.data.ativo){await sb.auth.signOut();telaLogin(r.error?'Não consegui ler seu perfil: '+r.error.message:'Seu acesso não está liberado. Fale com o administrador.');return}
+ PERFIL=r.data;const nome=PERFIL.nome||PERFIL.email||'';$('#unome').textContent=nome;$('#upapel').textContent=PERFIL.papel==='admin'?'Administrador':'Usuário';$('#uav').textContent=nome.split(/[\s.@_-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'?';
+ $('#gadm').classList.toggle('hide',PERFIL.papel!=='admin');$('#boot').classList.add('hide');$('#login').classList.add('hide');$('#app').classList.remove('hide');
+ try{await carregarBanco()}catch(e){dbProg(null);$('#dbinfo').innerHTML='<b style="color:var(--bad)">Não consegui carregar o banco:</b> '+esc(e.message||String(e));$('#dbpill').classList.add('off');$('#dbpt').textContent='Banco com erro'}
+ carregarSalvos();if(PERFIL.papel==='admin')carregarUsuarios()}
+$('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').classList.add('hide');$('#lok').classList.add('hide');const b=$('#lbtn');b.disabled=true;b.firstElementChild.textContent='Entrando…';
+ const r=await sb.auth.signInWithPassword({email:$('#lmail').value.trim(),password:$('#lpw').value});b.disabled=false;b.firstElementChild.textContent='Entrar';
+ if(r.error){$('#lerr').textContent=/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':'Não consegui entrar: '+r.error.message;$('#lerr').classList.remove('hide');return}
+ $('#lpw').value='';entrar(r.data.user)};
+$('#lforgot').onclick=()=>{$('#lok').textContent='Peça ao administrador para gerar uma nova senha no Supabase (Authentication → Users → seu e-mail → Send password recovery), ou para cadastrar você de novo.';$('#lok').classList.remove('hide')};
+$('#sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#tog').onclick=()=>{if(matchMedia('(max-width:768px)').matches)document.body.classList.toggle('open');else document.body.classList.toggle('mini')};
+document.querySelectorAll('nav.menu button').forEach(b=>b.addEventListener('click',()=>document.body.classList.remove('open')));
+(async()=>{if(!window.supabase){telaLogin('Não consegui carregar a biblioteca de login (sem internet?). Recarregue a página.');return}
+ sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const s=await sb.auth.getSession();if(s.data&&s.data.session)entrar(s.data.session.user);else telaLogin()})();
 </script></body></html>
