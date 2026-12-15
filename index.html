@@ -50,6 +50,8 @@ body{font-family:"Instrument Sans",system-ui,sans-serif;font-size:.875rem;letter
 h1,h2,h3,h4,p,label,button,input,textarea,select{letter-spacing:0}
 .hide{display:none!important}
 /* ---------- Login (seção 9.10) ---------- */
+/* O formulário do login fica sempre branco, mesmo com o Windows no modo escuro */
+#login{color-scheme:light;--background:oklch(.976 .006 264);--foreground:oklch(.261 .046 260);--card:oklch(1 0 0);--primary:oklch(.547 .199 259);--muted-foreground:oklch(.58 .029 258);--destructive:oklch(.577 .215 27);--border:oklch(.927 .012 260);--input:oklch(.883 .014 260);--success:oklch(.961 .036 155);--success-foreground:oklch(.44 .11 155);--brand-navy:oklch(.292 .089 260);--sidebar-light:oklch(.47 .135 260);--primary-light:oklch(.64 .2 255);--gradient-action:linear-gradient(135deg,oklch(.64 .2 255),oklch(.547 .199 259));--gradient-sidebar:linear-gradient(155deg,oklch(.292 .089 260) 10%,oklch(.47 .135 260) 65%,oklch(.292 .089 260));--action-shadow:0 4px 12px -3px color-mix(in oklab,oklch(.547 .199 259) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.22);color:var(--foreground)}
 #login{display:grid;min-height:100vh;background:var(--card)}
 @media(min-width:1024px){#login{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}}
 .auth-brand{display:none;position:relative;isolation:isolate;overflow:hidden;flex-direction:column;padding:2.5rem 3rem;background-image:var(--gradient-sidebar);color:var(--sidebar-foreground)}
