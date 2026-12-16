@@ -435,6 +435,7 @@ function stInfo(ncm,cest){ncm=String(ncm||'');const c=String(cest||'').replace(/
 function stFim(n){const x=stInfo(n,'');return x&&x.f&&x.f<=HOJE_ISO?x:null}
 function stVig(n,c){const x=stInfo(n,c);return x&&(!x.f||x.f>HOJE_ISO)?x:null}
 function perExp(n,t){const a=n.slice(0,4),b=n.slice(0,6);
+ if(a==='3304'&&SOLAR.test(t||'')&&/\bpo\b|compacto|\bbase\b|bb ?cream|cc ?cream|\bcor\b|batom|blush|gloss|maquiag|corretivo|\bcushion/.test(t||''))return{e:18,s:'v',t:'Protetor solar com cor ou em formato de maquiagem (pó, base, batom): pode ser classificado como maquiagem, que paga 25%. Conferir a classificação com a contabilidade.'};
  if(a==='3304'&&SOLAR.test(t||''))return{e:18,s:'d',t:'Protetor solar e bronzeador pagam 18% de ICMS (exceção expressa do art. 55, IV).'};
  if(a==='3303')return{e:25,s:'d',t:'Perfume paga 25% de ICMS.'};
  if(a==='3304')return{e:25,s:'d',t:'Cosmético paga 25% de ICMS (anti-solar e bronzeador pagam 18%).'};
@@ -456,6 +457,7 @@ function check(r,m){const L=[],add=(sev,campo,a,e,d,s,fx)=>{if(sev==='d'&&/^ICMS
  else if(per&&kwNcm(txt,ncm))GUARD.v='a descrição não bate com o NCM do cadastro';
  const raw=m.icms?r[m.icms]:'',P=parsePerfil(raw);let icms=P?P.aliq:(m.icms?num(raw):null),cst=P?P.cst:(m.cst?ncst(r[m.cst]):'');
  const pr=m.pis?String(r[m.pis]):'',pp=parsePerfil(pr),pis=pp?pp.cst:ncst(pr.replace(/\D/g,'').slice(0,2));
+ if(m.icms&&!String(raw??'').trim()&&!/aplicac|afericao|servico|\btaxa\b|consulta|\bteste\b|tester|amostra|brinde|entrega|frete/.test(txt)){const nm=/^300[1-6]/.test(ncm),np=/^330[3-7]/.test(ncm);if(nm||np)add('d','Perfil ICMS','vazio','preencher','O produto está sem Perfil ICMS no cadastro, e a lei tem regra para ele ('+(nm?'medicamento':'perfumaria/cosmético')+', NCM '+ncm+'). Sem perfil, o sistema pode aplicar uma regra padrão errada, por exemplo vender com CST 60 e ICMS zero. O que fazer: preencher o Perfil ICMS.','aliq');else add('a','Perfil ICMS','vazio','preencher','O produto está sem Perfil ICMS no cadastro. O validador não tem regra própria para este tipo de produto, mas sem perfil o sistema pode aplicar uma regra padrão errada. O que fazer: preencher o Perfil ICMS.','aliq')}
  if(ncm.length!==8)add('v','NCM',ncm||'vazio','8 dígitos','O NCM está incompleto ou vazio, então não dá para validar o resto. O que fazer: preencher o NCM com 8 dígitos.','aliq');
  else if(!cm&&g==='Genérico'&&!/^(3002|3003|3004)/.test(ncm))add('v','NCM do genérico',ncm,'3002, 3003 ou 3004','O NCM deste produto não é o de medicamento comum (30.02 a 30.04). O que fazer: conferir se o NCM do cadastro está correto.',null,'Conferência de classificação (grupo x NCM)');
  const cu=CUSTOM.find(c=>ncm.startsWith(c.n)),sp=cu?null:spec(ncm,txt+' '+(cm?norm(cm.s):''));
