@@ -832,16 +832,20 @@ async function carregarUsuarios(){const r=await sb.from('perfis').select('*').or
  $('#usutb').innerHTML=r.data.map(u=>`<tr><td>${esc(u.nome||'')}</td><td>${esc(u.email||'')}</td><td><select data-u="${u.id}" data-c="papel" ${u.id===PERFIL.id?'disabled':''} style="height:2rem;width:auto"><option value="usuario" ${u.papel==='usuario'?'selected':''}>Usuário</option><option value="admin" ${u.papel==='admin'?'selected':''}>Administrador</option></select></td><td><select data-u="${u.id}" data-c="ativo" ${u.id===PERFIL.id?'disabled':''} style="height:2rem;width:auto"><option value="true" ${u.ativo?'selected':''}>Liberado</option><option value="false" ${u.ativo?'':'selected'}>Bloqueado</option></select></td><td class="muted">${fmtDT(u.criado_em)}</td></tr>`).join('');
  $('#usutb').querySelectorAll('select').forEach(s=>s.onchange=async()=>{const v=s.dataset.c==='ativo'?s.value==='true':s.value,r=await sb.from('perfis').update({[s.dataset.c]:v}).eq('id',s.dataset.u);if(r.error)alert('Não consegui alterar: '+r.error.message)})}
 // ---------- Login ----------
+// Banco fora do ar (ex.: projeto gratuito do Supabase pausado após 1 semana sem uso): erro de rede ou do servidor, não de senha.
+const semBanco=e=>!!e&&(e.name==='AuthRetryableFetchError'||e.status===0||e.status>=500||/failed to fetch|networkerror|load failed|network request|timeout|timed out|gateway|unavailable|paused|pausad/i.test(String(e.message||e)));
+const AVISO_PAUSA='Não consegui falar com o banco de dados. Isso costuma acontecer quando o sistema ficou uma semana sem uso e o Supabase pausou o projeto gratuito. Seus dados não foram apagados. O que fazer: o administrador entra em supabase.com/dashboard, abre o projeto e clica em “Restore project” (leva alguns minutos); depois, recarregue esta página. Se o projeto não estiver pausado, confira a internet e tente de novo.';
 function telaLogin(msg){$('#boot').classList.add('hide');$('#app').classList.add('hide');$('#login').classList.remove('hide');if(msg){$('#lerr').textContent=msg;$('#lerr').classList.remove('hide')}setTimeout(()=>$('#lmail').focus(),50)}
 async function entrar(user){const r=await sb.from('perfis').select('*').eq('id',user.id).maybeSingle();
+ if(r.error&&semBanco(r.error)){telaLogin(AVISO_PAUSA);return}
  if(r.error||!r.data||!r.data.ativo){await sb.auth.signOut();telaLogin(r.error?'Não consegui ler seu perfil: '+r.error.message:'Seu acesso não está liberado. Fale com o administrador.');return}
  PERFIL=r.data;const nome=PERFIL.nome||PERFIL.email||'';$('#unome').textContent=nome;$('#upapel').textContent=PERFIL.papel==='admin'?'Administrador':'Usuário';$('#uav').textContent=nome.split(/[\s.@_-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('')||'?';
  $('#gadm').classList.toggle('hide',PERFIL.papel!=='admin');$('#boot').classList.add('hide');$('#login').classList.add('hide');$('#app').classList.remove('hide');
- try{await carregarBanco()}catch(e){dbProg(null);$('#dbinfo').innerHTML='<b style="color:var(--bad)">Não consegui carregar o banco:</b> '+esc(e.message||String(e));$('#dbpill').classList.add('off');$('#dbpt').textContent='Banco com erro'}
+ try{await carregarBanco()}catch(e){dbProg(null);$('#dbinfo').innerHTML='<b style="color:var(--bad)">Não consegui carregar o banco:</b> '+esc(semBanco(e)?AVISO_PAUSA:(e.message||String(e)));$('#dbpill').classList.add('off');$('#dbpt').textContent='Banco com erro'}
  carregarSalvos();if(PERFIL.papel==='admin')carregarUsuarios()}
 $('#lform').onsubmit=async e=>{e.preventDefault();$('#lerr').classList.add('hide');$('#lok').classList.add('hide');const b=$('#lbtn');b.disabled=true;b.firstElementChild.textContent='Entrando…';
  const r=await sb.auth.signInWithPassword({email:$('#lmail').value.trim(),password:$('#lpw').value});b.disabled=false;b.firstElementChild.textContent='Entrar';
- if(r.error){$('#lerr').textContent=/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':'Não consegui entrar: '+r.error.message;$('#lerr').classList.remove('hide');return}
+ if(r.error){$('#lerr').textContent=semBanco(r.error)?AVISO_PAUSA:/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':'Não consegui entrar: '+r.error.message;$('#lerr').classList.remove('hide');return}
  $('#lpw').value='';entrar(r.data.user)};
 $('#lforgot').onclick=()=>{$('#lok').textContent='Peça ao administrador para gerar uma nova senha no Supabase (Authentication → Users → seu e-mail → Send password recovery), ou para cadastrar você de novo.';$('#lok').classList.remove('hide')};
 $('#sair').onclick=async()=>{await IDB.del();await sb.auth.signOut();location.reload()};
@@ -849,5 +853,7 @@ $('#tog').onclick=()=>{if(matchMedia('(max-width:768px)').matches)document.body.
 document.querySelectorAll('nav.menu button').forEach(b=>b.addEventListener('click',()=>document.body.classList.remove('open')));
 (async()=>{if(!window.supabase){telaLogin('Não consegui carregar a biblioteca de login (sem internet?). Recarregue a página.');return}
  sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
- const s=await sb.auth.getSession();if(s.data&&s.data.session)entrar(s.data.session.user);else telaLogin()})();
+ let s;try{s=await sb.auth.getSession()}catch(e){telaLogin(semBanco(e)?AVISO_PAUSA:'Não consegui verificar seu login: '+(e.message||e));return}
+ if(s.error&&semBanco(s.error)){telaLogin(AVISO_PAUSA);return}
+ if(s.data&&s.data.session)entrar(s.data.session.user);else telaLogin()})();
 </script></body></html>
