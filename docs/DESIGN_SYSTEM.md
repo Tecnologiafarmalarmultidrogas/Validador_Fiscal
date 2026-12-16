@@ -3,7 +3,7 @@
 > Padrão visual **hoje implementado** no Validador Fiscal
 > (`https://tecnologiafarmalarmultidrogas.github.io/Validador_Fiscal/`).
 > Stack: uma página HTML (`index.html`) com CSS puro (sem Tailwind) e JavaScript;
-> Supabase para login e banco. Versão: 2026-12-15 (visual sóbrio).
+> Supabase para login e banco. Versão: 2026-12-16 (visual sóbrio; inclui Resultados salvos, números que se ajustam ao cartão e avisos de erro).
 
 ---
 
@@ -107,16 +107,43 @@ Ação principal sempre **azul**; vermelho só para erro, exclusão e "pago a me
   Secundário = branco com borda `--input` (hover `--accent`). `.danger` = texto vermelho.
 - **Campos**: altura 40px, borda `--input`; foco com borda azul e anel de 3px `rgba(26,84,148,.15)`.
 - **Indicadores** (`.stat`): cartão branco com **faixa de 3px no topo** na cor da situação
-  (`.g` verde, `.r` vermelho, `.w` laranja); número `1.5rem` `tabular-nums`.
+  (`.g` verde, `.r` vermelho, `.w` laranja); número `1.5rem` `tabular-nums`, em uma linha só.
+  Grade `repeat(auto-fit, minmax(170px, 1fr))`. **Ajuste automático:** se o número não cabe no cartão
+  (ex.: R$ 38.346.886,31), a função `fitNums()` diminui a fonte até caber, e refaz a conta ao redimensionar
+  a janela, ao trocar de tela e quando os números mudam. O número nunca pode sair do cartão.
 - **Tabelas**: dentro de `.wrap.card`; cabeçalho fixo com fundo `--secondary`, texto cinza 600;
-  hover da linha `#f8fafc`. Larguras mínimas: resultado do cadastro 1500px; vendas e salvos 1200px.
+  hover da linha `#f8fafc`. Larguras mínimas: resultado do cadastro 1500px; resumo dos resultados salvos 1250px
+  (células sem quebra de linha); vendas e itens dos salvos 1200px. A tabela rola na horizontal dentro do cartão.
 - **Etiquetas de status** (`.tag`): fundo claro + texto e borda na cor da situação (seção 3).
 - **Status do banco** (`.pill`): bolinha verde (laranja se houver erro) + texto cinza.
 - **Barra de progresso** (`.prog`): 6px, preenchimento `--primary` sólido.
+- **Caixas de aviso**: erro `.err` (fundo `#fef2f2`, borda `#fecaca`, texto `--bad`) e sucesso `.okbox`
+  (fundo `#ecfdf3`, borda `#bbf7d0`, texto verde). Aceitam texto longo e dizem **o que fazer**, não só o que falhou.
+- **Confirmação**: ação que pode sobrescrever dados (ex.: importar um mês com menos notas do que o já salvo)
+  usa a janela nativa do navegador, com texto claro e "Cancelar" mantendo o que existe.
 
 ---
 
-## 7. Tela de login
+## 7. Tela "Resultados salvos"
+
+Mostra o que está guardado no banco, por loja e mês.
+
+- **Filtros** (linha acima da tabela): Loja (280px), Mês (180px), Mostrar (230px: *Por loja e mês*,
+  *Por mês (lojas somadas)*, *Por loja (meses somados)*).
+- **Botões** à direita dos filtros: **Exportar tudo (.xlsx, uma aba por loja)** (primário, azul),
+  **Ver itens na tela** e **Exportar só o resumo** (secundários).
+- **Indicadores** com saldo (pago a mais menos pago a menos) e totais, seguidos da tabela de resumo
+  com linha **TOTAL**. **Meses sempre em ordem crescente** (menor para o maior).
+- **Itens na tela**: título da seleção, filtro de situação (Pago a mais, Pago a menos, Verificar, Sem regra de ICMS),
+  botão *Exportar itens (.xlsx)*, quadro **"De onde vêm as diferenças"** (motivo, linhas, pago a mais,
+  pago a menos, a verificar) e a lista de itens.
+- **Regra de exibição:** só entra em *Pago a mais* ou *Pago a menos* o que tem dado completo na nota e regra
+  confirmada na lei. Dado faltante ou dúvida fica em *Verificar* (laranja) ou *Sem regra de ICMS* (cinza).
+  Nunca pintar uma diferença incerta de verde ou vermelho.
+
+---
+
+## 8. Tela de login
 
 - Duas colunas a partir de 1024px (`0.95fr / 1.05fr`); no celular só o formulário.
 - **Painel esquerdo**: azul `#1a5494` sólido. Logo + "FARMALAR / Validador Fiscal", selo
@@ -127,10 +154,13 @@ Ação principal sempre **azul**; vermelho só para erro, exclusão e "pago a me
   botão "Entrar" azul com seta à direita, "Esqueci minha senha" (orienta pedir ao administrador),
   rodapé com escudo "Acesso exclusivo para usuários autorizados.". Erros em caixa vermelha clara.
 - Usuário bloqueado vê "Seu acesso não está liberado. Fale com o administrador."
+- **Banco sem resposta** (rede ou projeto gratuito pausado): caixa vermelha com o texto
+  "Não consegui falar com o banco de dados… o administrador entra em supabase.com/dashboard, abre o projeto e
+  clica em *Restore project*…". Senha errada continua sendo só "E-mail ou senha incorretos."
 
 ---
 
-## 8. Logo e ícone
+## 9. Logo e ícone
 
 - Símbolo da cruz da Farmalar, PNG transparente, recortado e reduzido para 160px,
   embutido no `index.html` em base64 (a página continua sendo um arquivo só).
@@ -139,17 +169,20 @@ Ação principal sempre **azul**; vermelho só para erro, exclusão e "pago a me
 
 ---
 
-## 9. Erros já corrigidos — não repetir
+## 10. Erros já corrigidos — não repetir
 
 - **Visual "de IA"** (vidro fosco, degradês, azul neon, brilho): trocado por cores sólidas. Não voltar.
 - **Login preto** com o Windows no modo escuro: o sistema é sempre claro (`color-scheme: light`).
 - **Menu rolando e cortando a logo** depois de clicar num item: `overflow: clip` e altura fixa no menu.
 - **Espaço em volta do login**: o `padding` do conteúdo vale só para `#app main`.
 - **Vermelho como cor de ação**: nunca.
+- **Número saindo do cartão** (valores grandes nos indicadores): ajuste automático da fonte; não cortar nem esconder.
+- **Meses fora de ordem** nas listas e filtros: sempre do menor para o maior.
+- **Diferença incerta pintada como certa**: dado faltante ou dúvida vai para *Verificar* ou *Sem regra*.
 
 ---
 
-## 10. Checklist para mexer no visual
+## 11. Checklist para mexer no visual
 
 1. Usar só os tokens da seção 3.
 2. Painel novo → `.card` (branco, borda, sombra discreta).
