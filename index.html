@@ -355,7 +355,7 @@ const NAO7=/cafe[ií]n|codein|orfenadr|carisoprod|pseudoefed|clorfenir|fenilefr|
 const SOLAR=/protetor solar|prot\.? ?solar|bloqueador solar|filtro solar|anti-?solar|bronzeador/;
 // Benefício de 7% a partir da substância oficial da CMED (ativos separados por ";")
 const A7S=[[/\bparacet/,'Paracetamol'],[/\btramad/,'Tramadol'],[/\bmonteluc/,'Montelucaste de sódio'],[/\bamoxicil/,'AMX'],[/\bclavul/,'CLV'],[/\blevonorg/,'Levonorgestrel'],[/\bcarbamaz/,'Carbamazepina'],[/\bibuprofeno\b/,'Ibuprofeno'],[/\bglicosam|\bcondroit/,'Glicosamina/Condroitina']];
-function a7cm(sub){const ps=norm(sub).split(';').map(x=>x.trim()).filter(Boolean),ns=ps.map(p=>(A7S.find(a=>a[0].test(p))||[])[1]||null);
+function a7cm(sub){const ps=norm(sub).split(';').map(x=>x.trim()).filter(x=>x&&!/^(arginina|lisina|trometamol|trometamina|meglumina)$/.test(x)),ns=ps.map(p=>(A7S.find(a=>a[0].test(p))||[])[1]||null);
  if(ns.includes('Levonorgestrel'))return{a:'Levonorgestrel',excl:false,amox:false};
  const amx=ns.includes('AMX'),clv=ns.includes('CLV'),lst=ns.filter(Boolean);
  if(amx!==clv)return{a:null,excl:lst.length>0&&ns.includes(null),amox:amx};
@@ -434,7 +434,9 @@ function stInfo(ncm,cest){ncm=String(ncm||'');const c=String(cest||'').replace(/
  if(!it||ST_FORA.has(it.a))return null;return{it,how,f:it.f,d:it.f?fmtD(it.f):null,s:it.a==='IX'?'stm':it.a==='XI'?'stp':'st68',a:'Anexo '+it.a+' da CAT 68/2019 ('+it.n.toLowerCase()+'), item '+it.i+', CEST '+it.c.replace(/(\d{2})(\d{3})(\d{2})/,'$1.$2.$3')+' – '+it.d}}
 function stFim(n){const x=stInfo(n,'');return x&&x.f&&x.f<=HOJE_ISO?x:null}
 function stVig(n,c){const x=stInfo(n,c);return x&&(!x.f||x.f>HOJE_ISO)?x:null}
-function perExp(n,t){const a=n.slice(0,4),b=n.slice(0,6);
+function perExp(n,t){const x=perExp0(n,t);if(/^330[3-7]/.test(n)&&/\b\d+(,\d+)?\s?(mg|mcg)\b|\bcaps\b|capsul|comprim|suplem|polivit|vitam|\w*vit\b/.test(t||'')&&!/serum|creme|locao|\bgel\b|shampoo|xampu|condic|mascara|\boleo\b|hidrat|facial|labial|tonico|esfolia|sabonete|batom|\bbase\b|\bpo\b|perfume|colonia|desodor|solar|capil|cabel/.test(t||''))return{...x,s:'v',t:x.t+' Atenção: pela descrição parece suplemento ou medicamento, não perfumaria; o NCM pode estar errado. Conferir o NCM antes de considerar a diferença.'};return x}
+function perExp0(n,t){const a=n.slice(0,4),b=n.slice(0,6);
+ if(a==='3304'&&/auto ?-?bronz/.test(t||''))return{e:18,s:'v',t:'Autobronzeador: a lei dá 18% a anti-solares e bronzeadores (art. 55, IV); autobronzeador (sem exposição ao sol) pode ser tratado como cosmético, que paga 25%. Conferir com a contabilidade.'};
  if(a==='3304'&&SOLAR.test(t||'')&&/\bpo\b|compacto|\bbase\b|bb ?cream|cc ?cream|\bcor\b|batom|blush|gloss|maquiag|corretivo|\bcushion/.test(t||''))return{e:18,s:'v',t:'Protetor solar com cor ou em formato de maquiagem (pó, base, batom): pode ser classificado como maquiagem, que paga 25%. Conferir a classificação com a contabilidade.'};
  if(a==='3304'&&SOLAR.test(t||''))return{e:18,s:'d',t:'Protetor solar e bronzeador pagam 18% de ICMS (exceção expressa do art. 55, IV).'};
  if(a==='3303')return{e:25,s:'d',t:'Perfume paga 25% de ICMS.'};
