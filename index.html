@@ -565,7 +565,7 @@ $('#tpl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_she
 const LOJAS={'62895974000138':['01','BANSI DROGARIA EIRELI'],'04298156000151':['02','DROGARIA DROGAOESTE LTDA EPP'],'08079309000120':['03','DROGARIA IVONINHA LTDA'],'62895974000308':['04','FARMALAR ACAPULCO'],'62895974000480':['05','FARMALAR CENTRO'],'62895974000561':['06','FARMALAR POPULAR'],'62895974000642':['07','FARMALAR BARAO'],'62895974000723':['08','FARMALAR PROENÇA']};
 const lojaNome=c=>LOJAS[c]?LOJAS[c][0]+' · '+LOJAS[c][1]:'CNPJ '+c;
 const DT_ST_MED='2026-01-01',DT_ST_PER='2026-04-01',DT_FIM7='2026-12-31';
-let XN=new Map(),XC=new Set(),XFILES=0,XRES=null;
+let XN=new Map(),XC=new Set(),XFILES=0,XRES=null,XIGN={prot:0,amb:0,data:0};
 const XEAN=new Map(); // descrição normalizada -> código de barras, aprendido dos XMLs (o código interno da nota difere do cadastro)
 // Leitor de .zip sem bibliotecas externas (inclui .zip dentro de .zip)
 async function unzipEach(buf,cb){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error('zip inválido');
@@ -575,19 +575,40 @@ async function unzipEach(buf,cb){const dv=new DataView(buf),u8=new Uint8Array(bu
   const data=mt===0?raw:mt===8?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):null;if(data)await cb(nm,data)}}
 const tx=(el,t)=>{const x=el&&el.getElementsByTagName(t)[0];return x?x.textContent.trim():''};
 const nf=v=>parseFloat(v)||0;
+// Dados que a nota precisa trazer, completos e coerentes, para o item poder virar "pago a mais/menos".
+// Qualquer falta ou incoerência devolve o motivo e o item vai para Verificar: nunca se afirma diferença sem o dado.
+function faltaDado(i,x){const F=[],c=i.cst;
+ if(!x.g||!c)F.push('a nota veio sem os dados de ICMS deste item (sem CST)');
+ else if(!/^(00|20|40|41|50|60)$/.test(c))F.push('o CST '+c+' da nota não é conferido automaticamente');
+ if(!/^\d{8}$/.test(i.ncm)||/^0+$/.test(i.ncm))F.push('a nota veio sem NCM válido');
+ if(!String(i.desc||'').trim())F.push('a nota veio sem a descrição do produto');
+ if(!(i.v>0))F.push('o valor do item na nota é zero ou negativo');
+ if(x.fora)F.push('a nota não é de venda dentro do Estado');
+ if(!/^(510[1-6]|5401|5403|5405)$/.test(x.cfop))F.push('o CFOP '+(x.cfop||'(vazio)')+' não é de venda comum');
+ if(x.des>0)F.push('a nota tem ICMS desonerado');
+ if(c==='00'||c==='20'){
+  if(!(i.p>0)||!(x.bc>0))F.push('a nota não traz a alíquota ou a base de cálculo do ICMS');
+  else{if(Math.abs(x.bc*i.p/100-i.vicms)>0.02)F.push('o ICMS da nota não bate com base × alíquota');
+   if(Math.abs(x.bc-i.v*(1-(i.red||0)/100))>0.02)F.push('a base de cálculo da nota não bate com o valor do item');}
+  if(c==='20'&&!(i.red>0))F.push('a nota tem CST 20 sem o percentual de redução da base');
+  if(c==='00'&&i.red>0)F.push('a nota tem CST 00 com redução de base');}
+ if(/^(40|41|50|60)$/.test(c)&&(i.vicms>0||i.p>0))F.push('a nota tem CST '+c+' mas destacou ICMS');
+ return F.join('; ')}
 function lerXml(txt){const d=new DOMParser().parseFromString(txt,'text/xml'),r=d.documentElement;if(!r)return;
  if(/procEventoNFe|^evento$/.test(r.localName)||r.getElementsByTagName('tpEvento').length&&!r.getElementsByTagName('infNFe').length){const tp=tx(r,'tpEvento'),ch=tx(r,'chNFe'),cs=[...r.getElementsByTagName('cStat')].map(x=>x.textContent);if(tp==='110111'&&cs.some(c=>c==='135'||c==='155'))XC.add(ch);return}
- const inf=r.getElementsByTagName('infNFe')[0];if(!inf)return;const prot=r.getElementsByTagName('infProt')[0];if(prot&&!['100','150'].includes(tx(prot,'cStat')))return;
+ const inf=r.getElementsByTagName('infNFe')[0];if(!inf)return;const prot=r.getElementsByTagName('infProt')[0];if(!prot){XIGN.prot++;return}if(!['100','150'].includes(tx(prot,'cStat')))return;
  const ch=(inf.getAttribute('Id')||'').replace(/\D/g,''),ide=inf.getElementsByTagName('ide')[0];if(tx(ide,'tpNF')==='0'||tx(ide,'finNFe')==='4')return;
- const dh=tx(ide,'dhEmi')||tx(ide,'dEmi'),cnpj=tx(inf.getElementsByTagName('emit')[0],'CNPJ'),its=[];
+ const dh=tx(ide,'dhEmi')||tx(ide,'dEmi'),cnpj=tx(inf.getElementsByTagName('emit')[0],'CNPJ'),its=[];if(tx(ide,'tpAmb')!=='1'){XIGN.amb++;return}if(!/^20\d\d-\d\d-\d\d/.test(dh)||!/^\d{14}$/.test(cnpj)){XIGN.data++;return}const fora=tx(ide,'idDest')!=='1';
  for(const det of inf.getElementsByTagName('det')){const p=det.getElementsByTagName('prod')[0],im=det.getElementsByTagName('imposto')[0],ic=im.getElementsByTagName('ICMS')[0],g=ic&&ic.firstElementChild,pi=im.getElementsByTagName('PIS')[0],co=im.getElementsByTagName('COFINS')[0];
-  its.push({cest:tx(p,'CEST'),ean:tx(p,'cEAN'),cod:tx(p,'cProd'),desc:tx(p,'xProd'),ncm:tx(p,'NCM'),q:nf(tx(p,'qCom')),v:nf(tx(p,'vProd'))-nf(tx(p,'vDesc'))+nf(tx(p,'vOutro'))+nf(tx(p,'vFrete'))+nf(tx(p,'vSeg')),cst:ncst(tx(g,'CST')||tx(g,'CSOSN')),p:nf(tx(g,'pICMS')),red:nf(tx(g,'pRedBC')),vicms:nf(tx(g,'vICMS')),pis:ncst(tx(pi&&pi.firstElementChild,'CST')),vpc:nf(tx(pi,'vPIS'))+nf(tx(co,'vCOFINS'))})}
+  its.push({cest:tx(p,'CEST'),ean:tx(p,'cEAN'),cod:tx(p,'cProd'),desc:tx(p,'xProd'),ncm:tx(p,'NCM'),q:nf(tx(p,'qCom')),v:nf(tx(p,'vProd'))-nf(tx(p,'vDesc'))+nf(tx(p,'vOutro'))+nf(tx(p,'vFrete'))+nf(tx(p,'vSeg')),cst:ncst(tx(g,'CST')||tx(g,'CSOSN')),p:nf(tx(g,'pICMS')),red:nf(tx(g,'pRedBC')),vicms:nf(tx(g,'vICMS')),pis:ncst(tx(pi&&pi.firstElementChild,'CST')),vpc:nf(tx(pi,'vPIS'))+nf(tx(co,'vCOFINS'))});const it=its[its.length-1];it.falta=faltaDado(it,{g,bc:nf(tx(g,'vBC')),cfop:tx(p,'CFOP'),fora,des:nf(tx(g,'vICMSDeson'))})}
  its.forEach(i=>{if(/^\d{8,14}$/.test(i.ean))XEAN.set(norm(i.desc).trim(),i.ean)});
  XN.set(ch||Math.random()+'',{dt:dh.slice(0,10),cnpj,its})}
 // Regra vigente na data da venda: retorna {st, aliq, cheia, mot, src, conf} ou null (sem regra)
 // Proteção: se a descrição do produto não bate com o NCM da nota (ex.: xampu fora do 3305.10), a regra que depende do NCM
 // não pode virar "pago a mais/menos" com certeza: vai para Verificar
 function regraData(i,dt){const r0=regraData1(i,dt);
+ // Nota sem o grupo de ICMS (sem CST): não há dado de imposto para comparar, então nunca vira pago a mais/menos.
+ if(r0&&!i._isen&&(i.falta||!String(i.cst||'').trim()))return{...r0,conf:'v',mot:r0.mot+' Atenção: '+(i.falta||'a nota veio sem os dados de ICMS deste item (sem CST)')+'. Sem esse dado não dá para afirmar diferença: conferir.'};
  // Insumos e aparelhos de saúde (seringas, agulhas, curativos, termômetros, ortopédicos): pode haver isenção do Anexo I, art. 14 (Convênio ICMS 01/99).
  // Cobrado acima da regra = pago a mais certo; cobrado abaixo = Verificar.
  if(r0&&r0.conf==='d'&&!r0.st&&/^(9018|9019|9021|9025|3005|3006)/.test(String(i.ncm||''))&&i.p*(1-(i.red||0)/100)<r0.aliq-0.05)return{...r0,conf:'v',mot:r0.mot+' Atenção: insumos e aparelhos de saúde podem ter isenção (RICMS/SP, Anexo I, art. 14, Convênio ICMS 01/99, até 31/12/2026): conferir antes de considerar pago a menos.'};
@@ -600,7 +621,7 @@ function regraBase(i,dt){const ncm=i.ncm,t=norm(i.desc),cm=cmedFor(i.ean,i.desc,
  const isMed=!!cm||/^300[1-6]/.test(ncm),st=stInfo(ncm,i.cest);
  if(st&&(!st.f||dt<st.f))return{st:true,aliq:0,mot:'Na data da venda o produto estava na substituição tributária: '+st.a+(st.d?' (saiu da ST em '+st.d+')':' (ST vigente)')+'. O ICMS é retido na compra e a venda sai com CST 60, sem ICMS.'+(i.vicms>0?(st.how==='cest'&&ST_ANEXO_FARMA.has(st.it.a)&&!stDescOk(st.it,i.desc)?' A nota destacou ICMS, mas a descrição do produto não corresponde ao item da portaria: o CEST do cadastro pode estar errado e o produto pode não ter ST. Conferir o CEST.':' Esta nota destacou ICMS de novo: pago a mais, se a compra veio com ST.'):'')+(st.how==='cest'&&!ST_ANEXO_FARMA.has(st.it.a)?' (Neste segmento a substituição tributária só vale para o uso descrito no item, ex.: autopeças só para veículos; o CEST pode estar errado no cadastro: conferir.)':st.how==='cest'?'':st.how==='cest-ncm'?' (O CEST da nota é deste item, mas o NCM não bate com ele: conferir o CEST e o NCM do cadastro.)':st.how==='ncm-cest-fora'?' (Encontrado pelo NCM; o CEST da nota não está na lista de SP: conferir o CEST.)':' (Encontrado pelo NCM, a nota não tem CEST: conferir.)'),src:st.s,conf:st.how==='cest'&&ST_ANEXO_FARMA.has(st.it.a)&&(i.vicms===0||stDescOk(st.it,i.desc))?'d':'v'};
  const sf=st&&st.f&&dt>=st.f?st:null;
- if(/^(40|41|50)$/.test(i.cst)){const r0=regraData({...i,cst:''},dt);if(r0&&!r0.st)return{...r0,conf:'v',mot:'A nota saiu isenta (CST '+i.cst+'). Sem isenção, seria: '+r0.mot+' Pode existir isenção específica (ex.: medicamentos para câncer, Convênio ICMS 162/94) que não foi conferida: confirmar com a contabilidade.'};return r0}
+ if(/^(40|41|50)$/.test(i.cst)){const r0=regraData({...i,cst:'',_isen:1},dt);if(r0&&!r0.st)return{...r0,conf:'v',mot:'A nota saiu isenta (CST '+i.cst+'). Sem isenção, seria: '+r0.mot+' Pode existir isenção específica (ex.: medicamentos para câncer, Convênio ICMS 162/94) que não foi conferida: confirmar com a contabilidade.'};return r0}
  const sp=spec(ncm,t+' '+(cm?norm(cm.s):''));if(sp)return{aliq:sp.e,cheia:sp.e,mot:sp.t,src:sp.src,conf:sp.s};
  if(isMed&&/^300[2-4]/.test(ncm)||cm){let tipo=cm?(cm.t==='Genérico'?'Genérico':'Outro'):cad?(cad.g==='Genérico'?'Genérico':['Referência','Similar'].includes(cad.g)?'Outro':null):null;
   const A=cm?a7cm(cm.s):{a:ativo7(t),excl:false},dup=!!cm&&!/;/.test(cm.s)&&/\d[\d,.]*\s*(mg|mcg|ui|g)?\s*[\/+]\s*\d/.test(t),fora=!!cm&&!/^300[1-6]/.test(ncm)&&!/\d\s?(mg|mcg|ui)\b|\b(cp|cps|caps|comp|com|drg|amp|xpe|xarope|sol|gts|gotas|inj|susp|crm|pom)\b/.test(t),fonte=(cm?'CMED: '+cm.t+' · '+cm.s:cad?'Classificação do cadastro: '+cad.g:'tipo não identificado')+(cm&&cad&&cad.cmMix?'. Atenção: '+cad.cmMix:'');
@@ -626,7 +647,7 @@ function calcXml(){CAD_EAN=new Map();CAD_COD=new Map();CAD.forEach(c=>{if(c.ean)
   for(const i of n.its){const r=regraData(i,n.dt),rp=regraPis(i);l.v+=i.v;l.cob+=i.vicms;
    let dev=i.vicms;if(r){const ef=i.p*(1-(i.red||0)/100);dev=r.st?0:(i.vicms>0&&Math.abs(ef-r.aliq)<0.05)?i.vicms:Math.round(i.v*r.aliq)/100}else l.vsem+=i.v; // mesma alíquota da lei: diferença de base/arredondamento não é erro de imposto
    const dif=i.vicms-dev;l.dev+=dev;if(r&&r.conf==='v'){if(Math.abs(dif)>0.0001)l.vv+=Math.abs(dif)}else if(dif>0.0001)l.mais+=dif;else if(dif<-0.0001)l.menos-=dif;
-   let pcd=null;if(rp){const dv=rp.zero?0:Math.round((i.v-dev)*9.25)/100;pcd=i.vpc-dv;if(Math.abs(pcd)>=0.01&&(rp.zero?i.pis!==rp.cst:i.pis!==rp.cst)){if(pcd>0)l.pcMais+=pcd;else l.pcMenos-=pcd}else pcd=null}
+   let pcd=null;if(rp&&i.pis&&!i.falta){const dv=rp.zero?0:Math.round((i.v-dev)*9.25)/100;pcd=i.vpc-dv;if(Math.abs(pcd)>=0.01&&(rp.zero?i.pis!==rp.cst:i.pis!==rp.cst)){if(pcd>0)l.pcMais+=pcd;else l.pcMenos-=pcd}else pcd=null}
    if(!r&&pcd==null)continue;
    const sit=!r?'Sem regra de ICMS':r.conf==='v'&&Math.abs(dif)>=0.01?'Verificar':dif>=0.01?'Pago a mais':dif<=-0.01?'Pago a menos':'Correto';
    const k=[n.cnpj,mes,i.ean||i.cod,i.cst,i.p,r?r.aliq+(r.st?'st':'')+r.conf:'-'].join('|');
@@ -657,8 +678,8 @@ function xmlSelects(){const ls=[...new Set(XRES.L.map(x=>x.cnpj))].sort(),ms=[..
 $('#xf').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const msg=$('#xmsg');let n=0,err=0;const td=new TextDecoder();
  const one=async(nm,u8)=>{if(/\.zip$/i.test(nm)){await unzipEach(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength),one);return}if(!/\.xml$/i.test(nm))return;try{lerXml(td.decode(u8));n++}catch(x){err++}if(n%500===0){msg.textContent='Lendo… '+n+' arquivos';await new Promise(r=>setTimeout(r))}};
  msg.textContent='Lendo…';try{for(const f of fs){XFILES++;await one(f.name,new Uint8Array(await f.arrayBuffer()))}}catch(x){msg.textContent='Não consegui ler um dos arquivos ('+x.message+'). Envie .zip ou .xml.';return}
- const reval=ROWS.length&&OUT.length;if(reval)goRun(false);calcXml();xmlSelects();xmlDraw();salvarResultados();msg.textContent=(reval?'Cadastro revalidado com os códigos de barras das notas. ':'')+n+' arquivos lidos agora'+(err?', '+err+' com erro':'')+'. Total carregado: '+XN.size+' notas, '+XC.size+' cancelamentos (excluídos: '+XRES.canc+').'+(CAD.size?'':' Dica: valide o cadastro antes para usar a Classificação quando o produto não estiver na CMED.');e.target.value=''};
-$('#xclr').onclick=()=>{XN=new Map();XC=new Set();XRES=null;$('#xres').classList.add('hide');$('#xmsg').textContent='Dados de vendas apagados.'};
+ const reval=ROWS.length&&OUT.length;if(reval)goRun(false);calcXml();xmlSelects();xmlDraw();salvarResultados();msg.textContent=(reval?'Cadastro revalidado com os códigos de barras das notas. ':'')+n+' arquivos lidos agora'+(err?', '+err+' com erro':'')+'. Total carregado: '+XN.size+' notas, '+XC.size+' cancelamentos (excluídos: '+XRES.canc+').'+(XIGN.prot+XIGN.amb+XIGN.data?' Notas ignoradas por falta de dado: '+XIGN.prot+' sem protocolo de autorização, '+XIGN.amb+' de homologação, '+XIGN.data+' sem data ou CNPJ válido.':'')+(CAD.size?'':' Dica: valide o cadastro antes para usar a Classificação quando o produto não estiver na CMED.');e.target.value=''};
+$('#xclr').onclick=()=>{XN=new Map();XC=new Set();XRES=null;XIGN={prot:0,amb:0,data:0};$('#xres').classList.add('hide');$('#xmsg').textContent='Dados de vendas apagados.'};
 ['#xl','#xm','#xs'].forEach(s=>$(s).onchange=()=>XRES&&xmlDraw());
 $('#xexp').onclick=()=>{if(!XRES)return;const wb=XLSX.utils.book_new(),lj=$('#xl').value,ms=$('#xm').value,LL=XRES.L.filter(x=>(!lj||x.cnpj===lj)&&(!ms||x.mes===ms));
  const res=LL.map(x=>({Loja:lojaNome(x.cnpj),CNPJ:x.cnpj,Mês:x.mes.slice(5)+'/'+x.mes.slice(0,4),Notas:x.notas,Vendas:+x.v.toFixed(2),'ICMS cobrado':+x.cob.toFixed(2),'ICMS devido':+x.dev.toFixed(2),'ICMS pago a mais':+x.mais.toFixed(2),'ICMS pago a menos':+x.menos.toFixed(2),'Diferenças a verificar':+x.vv.toFixed(2),'PIS/COFINS pago a mais (a confirmar)':+x.pcMais.toFixed(2),'PIS/COFINS pago a menos (a confirmar)':+x.pcMenos.toFixed(2),'Vendas sem regra de ICMS':+x.vsem.toFixed(2)}));
